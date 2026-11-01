@@ -57,4 +57,4 @@ Por defecto el sistema corre con `EXTRACTOR_MODE=mock` en `back/.env`: no invoca
 
 ## Video demostrativo
 
-> https://youtu.be/qeI18M619cs
+> https://drive.google.com/file/d/1UpkzVRuZ4Je2BD8jg94NzOXR8nWdNj82/view?usp=sharing

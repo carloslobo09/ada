@@ -1,0 +1,14 @@
+# Imagen de desarrollo: servidor de Vite con recarga en caliente.
+# Las dependencias quedan instaladas en la imagen; el codigo se monta como volumen.
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package.json ./
+RUN npm install
+
+COPY . .
+
+EXPOSE 5173
+
+CMD ["npm", "run", "dev"]

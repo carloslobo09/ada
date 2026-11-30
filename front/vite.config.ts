@@ -12,6 +12,9 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    watch: {
+      usePolling: process.env.VITE_USE_POLLING === "true",
+    },
   },
   preview: {
     port: 5173,

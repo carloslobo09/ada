@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Case } from "@/features/cases/types";
+import { Alert } from "@/components/Alert";
 import { DecisionBadge } from "@/features/cases/components/DecisionBadge";
 import { DocumentViewer } from "@/features/cases/components/DocumentViewer";
 import { RuleResultsList } from "@/features/cases/components/RuleResultsList";
@@ -57,6 +58,14 @@ export function CaseResultPanel({ caso }: CaseResultPanelProps): ReactNode {
         </Section>
       )}
 
+      {caso.estado === "rechazado_pre_llm" && (
+        <Alert variant="info" title="Sin datos extraidos">
+          El caso se rechazo antes de invocar al modelo porque los datos de referencia
+          enviados por el cliente estaban incompletos o no correspondian al perfil. Por
+          eso no hay extraccion, reglas ni validacion cruzada para revisar.
+        </Alert>
+      )}
+
       <div className={caso.documento ? "grid gap-6 lg:grid-cols-2" : undefined}>
         {caso.documento && (
           <Section title="Documento original">
@@ -70,10 +79,27 @@ export function CaseResultPanel({ caso }: CaseResultPanelProps): ReactNode {
 
         {refs?.resultado_extraccion?.campos_normalizados && (
           <Section title="Datos extraidos">
-            <NormalizedFieldsTable data={refs.resultado_extraccion.campos_normalizados} />
+            <NormalizedFieldsTable
+              data={refs.resultado_extraccion.campos_normalizados}
+              confidences={refs.resultado_extraccion.confianza_por_campo}
+            />
           </Section>
         )}
       </div>
+
+      {refs?.salida_modelo?.contenido_raw && (
+        <Section title="Salida del modelo">
+          <details className="rounded-md border border-slate-200 bg-white">
+            <summary className="cursor-pointer px-4 py-3 text-sm text-slate-700">
+              Respuesta cruda del modelo, sin normalizar (version de prompt{" "}
+              <span className="font-mono">{refs.salida_modelo.ref_version_prompt.slice(0, 8)}</span>)
+            </summary>
+            <pre className="overflow-x-auto border-t border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+              {JSON.stringify(refs.salida_modelo.contenido_raw, null, 2)}
+            </pre>
+          </details>
+        </Section>
+      )}
 
       {refs?.evaluacion_reglas && refs.evaluacion_reglas.length > 0 && (
         <Section title="Reglas internas">

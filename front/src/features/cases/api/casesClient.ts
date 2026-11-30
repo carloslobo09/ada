@@ -41,3 +41,10 @@ export async function reviewCase(caseId: string, input: ReviewInput): Promise<Ca
   const response = await apiClient.patch<Case>(`/cases/${caseId}/review`, input);
   return response.data;
 }
+
+export async function getCaseDocument(caseId: string): Promise<Blob> {
+  const response = await apiClient.get<Blob>(`/cases/${caseId}/document`, {
+    responseType: "blob",
+  });
+  return response.data;
+}

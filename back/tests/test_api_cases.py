@@ -3,6 +3,9 @@ import json
 
 from fastapi.testclient import TestClient
 
+from app.config import Settings
+from tests.conftest import auth_headers
+
 
 def _post_case(
     client: TestClient,
@@ -170,3 +173,60 @@ def test_round_trip(client: TestClient, seeded_tipo_id: str) -> None:
     assert fetched["id"] == created["id"]
     assert fetched["decision"]["veredicto"] == "approved"
     assert fetched["documento"]["hash_integridad"] == created["documento"]["hash_integridad"]
+
+
+def test_get_case_document_devuelve_el_archivo(client: TestClient, seeded_tipo_id: str) -> None:
+    created = _post_case(client, seeded_tipo_id).json()
+    response = client.get(f"/cases/{created['id']}/document")
+    assert response.status_code == 200
+    assert response.content == b"x"
+    assert response.headers["content-type"] == "image/png"
+    assert response.headers["content-disposition"].startswith("inline")
+
+
+def test_get_case_document_caso_inexistente_404(client: TestClient) -> None:
+    response = client.get("/cases/00000000-0000-0000-0000-000000000000/document")
+    assert response.status_code == 404
+
+
+def test_get_case_document_archivo_ausente_404(
+    client: TestClient, seeded_tipo_id: str, settings: Settings
+) -> None:
+    created = _post_case(client, seeded_tipo_id).json()
+    for stored in settings.upload_dir.iterdir():
+        stored.unlink()
+    response = client.get(f"/cases/{created['id']}/document")
+    assert response.status_code == 404
+
+
+def test_get_case_document_cliente_no_ve_casos_ajenos(
+    client: TestClient, seeded_tipo_id: str, cliente_token: str
+) -> None:
+    created = _post_case(client, seeded_tipo_id).json()
+    response = client.get(
+        f"/cases/{created['id']}/document", headers=auth_headers(cliente_token)
+    )
+    assert response.status_code == 404
+
+
+def test_get_case_document_cliente_ve_su_caso(
+    client: TestClient, seeded_tipo_id: str, cliente_token: str
+) -> None:
+    created = client.post(
+        "/cases",
+        files={"file": ("dni.png", io.BytesIO(b"x"), "image/png")},
+        data={"tipo_documento_id": seeded_tipo_id},
+        headers=auth_headers(cliente_token),
+    ).json()
+    response = client.get(
+        f"/cases/{created['id']}/document", headers=auth_headers(cliente_token)
+    )
+    assert response.status_code == 200
+    assert response.content == b"x"
+
+
+def test_get_case_document_requiere_autenticacion(
+    client: TestClient, seeded_tipo_id: str, anon_client: TestClient
+) -> None:
+    response = anon_client.get("/cases/00000000-0000-0000-0000-000000000000/document")
+    assert response.status_code == 401

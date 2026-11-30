@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DecisionBadge } from "@/features/cases/components/DecisionBadge";
+import { DocumentViewer } from "@/features/cases/components/DocumentViewer";
 import { NormalizedFieldsTable } from "@/features/cases/components/NormalizedFieldsTable";
 import type { CaseCliente } from "@/features/cases/types";
 
@@ -44,11 +45,23 @@ export function CaseClienteResultPanel({ caso }: CaseClienteResultPanelProps): R
         </Section>
       )}
 
-      {caso.campos_extraidos && Object.keys(caso.campos_extraidos).length > 0 && (
-        <Section title="Datos extraidos">
-          <NormalizedFieldsTable data={caso.campos_extraidos} />
-        </Section>
-      )}
+      <div className={caso.documento ? "grid gap-6 lg:grid-cols-2" : undefined}>
+        {caso.documento && (
+          <Section title="Documento original">
+            <DocumentViewer
+              caseId={caso.id}
+              contentType={caso.documento.content_type}
+              fileName={caso.documento.nombre_archivo}
+            />
+          </Section>
+        )}
+
+        {caso.campos_extraidos && Object.keys(caso.campos_extraidos).length > 0 && (
+          <Section title="Datos extraidos">
+            <NormalizedFieldsTable data={caso.campos_extraidos} />
+          </Section>
+        )}
+      </div>
 
       {caso.validaciones_cruzadas && caso.validaciones_cruzadas.length > 0 && (
         <Section title="Validaciones con tus datos de referencia">

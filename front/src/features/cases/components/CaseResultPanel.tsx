@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Case } from "@/features/cases/types";
 import { DecisionBadge } from "@/features/cases/components/DecisionBadge";
+import { DocumentViewer } from "@/features/cases/components/DocumentViewer";
 import { RuleResultsList } from "@/features/cases/components/RuleResultsList";
 import { CrossValidationList } from "@/features/cases/components/CrossValidationList";
 import { NormalizedFieldsTable } from "@/features/cases/components/NormalizedFieldsTable";
@@ -56,11 +57,23 @@ export function CaseResultPanel({ caso }: CaseResultPanelProps): ReactNode {
         </Section>
       )}
 
-      {refs?.resultado_extraccion?.campos_normalizados && (
-        <Section title="Datos extraidos">
-          <NormalizedFieldsTable data={refs.resultado_extraccion.campos_normalizados} />
-        </Section>
-      )}
+      <div className={caso.documento ? "grid gap-6 lg:grid-cols-2" : undefined}>
+        {caso.documento && (
+          <Section title="Documento original">
+            <DocumentViewer
+              caseId={caso.id}
+              contentType={caso.documento.content_type}
+              fileName={caso.documento.nombre_original}
+            />
+          </Section>
+        )}
+
+        {refs?.resultado_extraccion?.campos_normalizados && (
+          <Section title="Datos extraidos">
+            <NormalizedFieldsTable data={refs.resultado_extraccion.campos_normalizados} />
+          </Section>
+        )}
+      </div>
 
       {refs?.evaluacion_reglas && refs.evaluacion_reglas.length > 0 && (
         <Section title="Reglas internas">

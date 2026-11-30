@@ -1,6 +1,8 @@
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi.responses import FileResponse
 
 from app.api.dependencies import (
     CasoRepositoryDep,
@@ -110,6 +112,32 @@ def get_case(
     if user.rol == "cliente":
         return to_cliente_out(caso)
     return CasoOut.model_validate(caso)
+
+
+@router.get("/{case_id}/document")
+def get_case_document(
+    case_id: str,
+    user: CurrentUserDep,
+    repository: CasoRepositoryDep,
+) -> FileResponse:
+    """Devuelve el archivo original del caso para visualizarlo junto a los datos extraidos."""
+    caso = repository.get(case_id)
+    if caso is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Caso no encontrado.")
+    _ensure_visible_to_user(caso, user)
+    documento = caso.documento
+    path = Path(documento.ubicacion_s3) if documento is not None else None
+    if documento is None or path is None or not path.is_file():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El archivo del caso no esta disponible.",
+        )
+    return FileResponse(
+        path,
+        media_type=documento.content_type,
+        filename=documento.nombre_original,
+        content_disposition_type="inline",
+    )
 
 
 @router.get("")

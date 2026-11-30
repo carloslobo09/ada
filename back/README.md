@@ -79,6 +79,8 @@ El admin no puede modificar su propio rol/estado ni resetearse la propia contras
 - Para cliente: vista resumida con decision, motivos, campos extraidos, validaciones cruzadas y datos del archivo. Sin ids internos, sin hash, sin estado de Re Control, sin evidencias del LLM.
 - Para entrenador y admin: vista completa con toda la trazabilidad.
 
+`GET /cases/{id}/document` devuelve el archivo original del caso con su tipo MIME, con la misma regla de visibilidad: el cliente solo accede a los documentos de sus propios casos. El frontend lo usa para mostrar el documento al lado de los datos extraidos.
+
 ## Endpoints principales
 
 | Metodo | Path | Rol requerido | Descripcion |

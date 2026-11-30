@@ -14,6 +14,7 @@ import type {
 } from "@/features/cases/types";
 import { DashboardPanel } from "@/features/metrics/components/DashboardPanel";
 import { extractApiMessage } from "@/lib/errors";
+import { formatDateTime } from "@/lib/dates";
 
 type Tab = EstadoRecontrol | "todos";
 
@@ -187,7 +188,7 @@ function ClientesCasesList({ items }: { items: CaseClienteListItem[] }): ReactNo
                 Caso #{item.id.slice(0, 8)}
               </p>
               <p className="text-xs text-slate-500">
-                {new Date(item.fecha_creacion).toLocaleString("es-AR")} - {item.estado}
+                {formatDateTime(item.fecha_creacion)} - {item.estado}
               </p>
             </div>
             <DecisionBadge veredicto={item.veredicto} />
@@ -212,7 +213,7 @@ function CasesList({ items }: { items: CasesListItem[] }): ReactNode {
                 Caso #{item.id.slice(0, 8)}
               </p>
               <p className="text-xs text-slate-500">
-                {new Date(item.fecha_creacion).toLocaleString("es-AR")} - {item.estado}
+                {formatDateTime(item.fecha_creacion)} - {item.estado}
               </p>
             </div>
             <div className="flex items-center gap-2">

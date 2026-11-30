@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ActiveBadge } from "@/features/prompts/components/ActiveBadge";
 import type { PromptVersionListItem } from "@/features/prompts/types";
+import { formatDateTime } from "@/lib/dates";
 
 interface PromptVersionsTableProps {
   tipoId: string;
@@ -42,11 +43,11 @@ export function PromptVersionsTable({
                 </Link>
               </td>
               <td className="px-4 py-2 text-slate-500">
-                {new Date(version.created_at).toLocaleString("es-AR")}
+                {formatDateTime(version.created_at)}
               </td>
               <td className="px-4 py-2 text-slate-500">
                 {version.activated_at
-                  ? new Date(version.activated_at).toLocaleString("es-AR")
+                  ? formatDateTime(version.activated_at)
                   : "-"}
               </td>
               <td className="px-4 py-2">

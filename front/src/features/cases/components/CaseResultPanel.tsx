@@ -6,6 +6,7 @@ import { DocumentViewer } from "@/features/cases/components/DocumentViewer";
 import { RuleResultsList } from "@/features/cases/components/RuleResultsList";
 import { CrossValidationList } from "@/features/cases/components/CrossValidationList";
 import { NormalizedFieldsTable } from "@/features/cases/components/NormalizedFieldsTable";
+import { formatDateTime } from "@/lib/dates";
 
 interface CaseResultPanelProps {
   caso: Case;
@@ -25,7 +26,7 @@ export function CaseResultPanel({ caso }: CaseResultPanelProps): ReactNode {
           </div>
           <div className="text-right text-xs text-slate-500">
             <p>Caso #{caso.id.slice(0, 8)}</p>
-            <p>{new Date(caso.fecha_creacion).toLocaleString("es-AR")}</p>
+            <p>{formatDateTime(caso.fecha_creacion)}</p>
             <p>
               Estado del caso: <span className="font-medium">{caso.estado}</span>
             </p>
@@ -50,7 +51,7 @@ export function CaseResultPanel({ caso }: CaseResultPanelProps): ReactNode {
             <Detail label="Ubicacion" value={caso.documento.ubicacion_s3} />
             <Detail
               label="Recepcion"
-              value={new Date(caso.documento.fecha_recepcion).toLocaleString("es-AR")}
+              value={formatDateTime(caso.documento.fecha_recepcion)}
             />
             <Detail label="MIME" value={caso.documento.content_type} />
             <Detail label="Tamano" value={`${(caso.documento.file_size / 1024).toFixed(1)} KB`} />

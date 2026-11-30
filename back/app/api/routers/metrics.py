@@ -1,10 +1,11 @@
 from datetime import date
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import require_roles
+from app.api.dependencies import SettingsDep, require_roles
 from app.db import get_session
 from app.models.usuario import Usuario
 from app.schemas.metrics import DashboardMetrics
@@ -19,6 +20,7 @@ EntrenadorOAdmin = Annotated[Usuario, Depends(require_roles("entrenador", "admin
 def dashboard(
     actor: EntrenadorOAdmin,
     session: Annotated[Session, Depends(get_session)],
+    settings: SettingsDep,
     desde: Annotated[
         date | None,
         Query(description="Fecha desde, inclusive (YYYY-MM-DD). Default: hasta menos 6 dias."),
@@ -28,4 +30,5 @@ def dashboard(
         Query(description="Fecha hasta, inclusive (YYYY-MM-DD). Default: hoy."),
     ] = None,
 ) -> DashboardMetrics:
-    return MetricsService(session).dashboard(desde=desde, hasta=hasta)
+    tz = ZoneInfo(settings.app_timezone)
+    return MetricsService(session, tz).dashboard(desde=desde, hasta=hasta)

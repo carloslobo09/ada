@@ -12,6 +12,7 @@ import { useDeletePromptVersion } from "@/features/prompts/hooks/useDeletePrompt
 import { useGetPromptVersion } from "@/features/prompts/hooks/useGetPromptVersion";
 import { usePublishPromptVersion } from "@/features/prompts/hooks/usePublishPromptVersion";
 import { extractApiMessage } from "@/lib/errors";
+import { formatDateTime } from "@/lib/dates";
 
 export function PromptVersionDetailPage(): ReactNode {
   const { tipoId, versionId } = useParams<{ tipoId: string; versionId: string }>();
@@ -86,9 +87,9 @@ export function PromptVersionDetailPage(): ReactNode {
             <ActiveBadge estado={data.estado} />
           </div>
           <p className="text-sm text-slate-600">
-            Creada {new Date(data.created_at).toLocaleString("es-AR")}
+            Creada {formatDateTime(data.created_at)}
             {data.activated_at &&
-              ` - Publicada ${new Date(data.activated_at).toLocaleString("es-AR")}`}
+              ` - Publicada ${formatDateTime(data.activated_at)}`}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

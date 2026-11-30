@@ -3,6 +3,7 @@ import { DecisionBadge } from "@/features/cases/components/DecisionBadge";
 import { DocumentViewer } from "@/features/cases/components/DocumentViewer";
 import { NormalizedFieldsTable } from "@/features/cases/components/NormalizedFieldsTable";
 import type { CaseCliente } from "@/features/cases/types";
+import { formatDateTime } from "@/lib/dates";
 
 interface CaseClienteResultPanelProps {
   caso: CaseCliente;
@@ -19,7 +20,7 @@ export function CaseClienteResultPanel({ caso }: CaseClienteResultPanelProps): R
           </div>
           <div className="text-right text-xs text-slate-500">
             <p>Caso #{caso.id.slice(0, 8)}</p>
-            <p>{new Date(caso.fecha_creacion).toLocaleString("es-AR")}</p>
+            <p>{formatDateTime(caso.fecha_creacion)}</p>
             <p>
               Estado: <span className="font-medium">{caso.estado}</span>
             </p>
@@ -39,7 +40,7 @@ export function CaseClienteResultPanel({ caso }: CaseClienteResultPanelProps): R
             />
             <Detail
               label="Recepcion"
-              value={new Date(caso.documento.fecha_recepcion).toLocaleString("es-AR")}
+              value={formatDateTime(caso.documento.fecha_recepcion)}
             />
           </dl>
         </Section>

@@ -19,6 +19,10 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
+    # Zona horaria de operacion: define el corte de dia en las metricas.
+    # Las fechas se persisten siempre en UTC.
+    app_timezone: str = "America/Argentina/Buenos_Aires"
+
     jwt_secret: str = "ada-mvp-dev-secret-cambiar-en-produccion"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 480

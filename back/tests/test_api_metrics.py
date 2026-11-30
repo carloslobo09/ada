@@ -1,9 +1,12 @@
 import io
 import json
-from datetime import date
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 
+from app.config import Settings
+from app.services.metrics_service import day_bounds_utc, local_date
 from tests.conftest import auth_headers
 
 
@@ -99,11 +102,11 @@ def test_acuerdo_ia_humano_y_falsos_positivos(
 
 
 def test_filtro_de_fechas_excluye_casos_fuera_del_rango(
-    client: TestClient, seeded_tipo_id: str
+    client: TestClient, seeded_tipo_id: str, settings: Settings
 ) -> None:
     _post_case(client, seeded_tipo_id)
 
-    hoy = date.today().isoformat()
+    hoy = datetime.now(ZoneInfo(settings.app_timezone)).date().isoformat()
     en_rango = client.get(
         f"/metrics/dashboard?desde={hoy}&hasta={hoy}"
     ).json()
@@ -114,3 +117,19 @@ def test_filtro_de_fechas_excluye_casos_fuera_del_rango(
         "/metrics/dashboard?desde=2020-01-01&hasta=2020-01-07"
     ).json()
     assert fuera["kpis"]["total_casos"] == 0
+
+
+BUENOS_AIRES = ZoneInfo("America/Argentina/Buenos_Aires")
+
+
+def test_day_bounds_utc_corre_el_dia_a_la_zona_de_operacion() -> None:
+    inicio, fin = day_bounds_utc(date(2026, 11, 29), date(2026, 11, 29), BUENOS_AIRES)
+    assert inicio == datetime(2026, 11, 29, 3, 0, tzinfo=timezone.utc)
+    assert fin.replace(microsecond=0) == datetime(2026, 11, 30, 2, 59, 59, tzinfo=timezone.utc)
+
+
+def test_local_date_ubica_la_noche_en_el_dia_local() -> None:
+    # 23:30 del 29/11 en Buenos Aires es 02:30 UTC del 30/11.
+    guardado_en_utc = datetime(2026, 11, 30, 2, 30)
+    assert local_date(guardado_en_utc, BUENOS_AIRES) == date(2026, 11, 29)
+    assert local_date(datetime(2026, 11, 30, 3, 0), BUENOS_AIRES) == date(2026, 11, 30)

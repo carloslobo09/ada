@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import date, datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import Select, and_, func, select
 from sqlalchemy.orm import Session
@@ -21,6 +22,20 @@ DEFAULT_WINDOW_DAYS = 7
 TOP_MOTIVOS = 5
 
 
+def day_bounds_utc(desde: date, hasta: date, tz: ZoneInfo) -> tuple[datetime, datetime]:
+    """Convierte un rango de dias de la zona horaria de operacion a instantes UTC."""
+    inicio = datetime.combine(desde, time.min, tzinfo=tz)
+    fin = datetime.combine(hasta, time.max, tzinfo=tz)
+    return inicio.astimezone(timezone.utc), fin.astimezone(timezone.utc)
+
+
+def local_date(instante: datetime, tz: ZoneInfo) -> date:
+    """Dia calendario, en la zona de operacion, de un instante guardado en UTC."""
+    if instante.tzinfo is None:
+        instante = instante.replace(tzinfo=timezone.utc)
+    return instante.astimezone(tz).date()
+
+
 class MetricsService:
     """Agrega los datos para el dashboard del entrenador.
 
@@ -29,8 +44,9 @@ class MetricsService:
     materializadas; en el MVP cada llamada agrega en vivo.
     """
 
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: Session, tz: ZoneInfo) -> None:
         self._session = session
+        self._tz = tz
 
     def dashboard(
         self,
@@ -38,13 +54,12 @@ class MetricsService:
         desde: date | None = None,
         hasta: date | None = None,
     ) -> DashboardMetrics:
-        rango_hasta = hasta or datetime.now(timezone.utc).date()
+        rango_hasta = hasta or datetime.now(self._tz).date()
         rango_desde = desde or (rango_hasta - timedelta(days=DEFAULT_WINDOW_DAYS - 1))
         if rango_desde > rango_hasta:
             rango_desde = rango_hasta
 
-        inicio = datetime.combine(rango_desde, time.min, tzinfo=timezone.utc)
-        fin = datetime.combine(rango_hasta, time.max, tzinfo=timezone.utc)
+        inicio, fin = day_bounds_utc(rango_desde, rango_hasta, self._tz)
 
         self._inicio = inicio
         self._fin = fin
@@ -168,7 +183,7 @@ class MetricsService:
         rows = self._session.scalars(stmt).all()
         counter: Counter[str] = Counter()
         for fecha in rows:
-            counter[fecha.date().isoformat()] += 1
+            counter[local_date(fecha, self._tz).isoformat()] += 1
 
         serie: list[CasosPorDia] = []
         cursor = desde

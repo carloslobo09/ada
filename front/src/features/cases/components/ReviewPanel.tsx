@@ -5,6 +5,7 @@ import { RecontrolBadge } from "@/features/cases/components/RecontrolBadge";
 import { useReviewCase } from "@/features/cases/hooks/useReviewCase";
 import type { Case, EstadoRecontrol } from "@/features/cases/types";
 import { extractApiMessage } from "@/lib/errors";
+import { formatDateTime } from "@/lib/dates";
 
 interface ReviewPanelProps {
   caso: Case;
@@ -119,7 +120,7 @@ export function ReviewPanel({ caso }: ReviewPanelProps): ReactNode {
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs text-slate-500">
             {caso.fecha_recontrol
-              ? `Ultima revision: ${new Date(caso.fecha_recontrol).toLocaleString("es-AR")}`
+              ? `Ultima revision: ${formatDateTime(caso.fecha_recontrol)}`
               : "Aun sin revisar."}
           </p>
           <Button type="submit" loading={mutation.isPending}>

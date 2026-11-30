@@ -117,6 +117,7 @@ El admin no puede modificar su propio rol/estado ni resetearse la propia contras
 | `DB_URL` | `sqlite:///./data/ada.db` | URL SQLAlchemy |
 | `UPLOAD_DIR` | `./data/uploads` | Carpeta donde se persisten los archivos subidos |
 | `LOG_LEVEL` | `INFO` | Nivel de log |
+| `APP_TIMEZONE` | `America/Argentina/Buenos_Aires` | Zona horaria de operacion. Las fechas se guardan en UTC; define el corte de dia en las metricas |
 | `JWT_SECRET` | (placeholder) | Secreto HS256. Regenerar antes de cualquier deploy |
 | `JWT_EXPIRE_MINUTES` | `480` | Vida del token |
 | `SEED_PASSWORD` | `ada2026` | Contrasena de los usuarios seed al primer arranque |

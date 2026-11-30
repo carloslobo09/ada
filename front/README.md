@@ -17,7 +17,7 @@ Aplicacion de operacion y supervision del prototipo de la Plataforma de Auditori
 | Ruta | Rol minimo | Descripcion |
 |---|---|---|
 | `/login` | publico | Login con email y contrasena |
-| `/casos` | cliente | Bandeja de casos. El cliente ve su lista propia; entrenador y admin ven el dashboard de metricas mas la bandeja con tabs Sin revisar / Con observacion / Todos |
+| `/casos` | cliente | Bandeja de casos. El cliente ve su lista propia; entrenador y admin ven el dashboard de metricas mas la bandeja con tabs Todos (por defecto) / Sin revisar / Con observacion |
 | `/casos/:caseId` | cliente | Detalle del caso. El cliente ve vista resumida; entrenador y admin ven la vista completa con evidencias y el panel de Re Control |
 | `/configuracion` | entrenador | Lista de tipos documentales. Las acciones de alta/edicion/baja solo aparecen para admin |
 | `/configuracion/tipos/:tipoId` | entrenador | Detalle del tipo con sus versiones de prompt |

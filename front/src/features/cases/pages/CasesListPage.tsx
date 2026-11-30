@@ -22,6 +22,11 @@ const PAGE_SIZE = 10;
 
 const TABS: { id: Tab; label: string; description: string }[] = [
   {
+    id: "todos",
+    label: "Todos",
+    description: "Todos los casos sin filtrar por estado de Re Control.",
+  },
+  {
     id: "pendiente",
     label: "Sin revisar",
     description:
@@ -33,11 +38,6 @@ const TABS: { id: Tab; label: string; description: string }[] = [
     description:
       "Casos en los que el entrenador marco el analisis como incorrecto. Insumo para la siguiente version del prompt.",
   },
-  {
-    id: "todos",
-    label: "Todos",
-    description: "Todos los casos sin filtrar por estado de Re Control.",
-  },
 ];
 
 export function CasesListPage(): ReactNode {
@@ -48,7 +48,7 @@ export function CasesListPage(): ReactNode {
 }
 
 function EntrenadorView(): ReactNode {
-  const [tab, setTab] = useState<Tab>("pendiente");
+  const [tab, setTab] = useState<Tab>("todos");
   const [page, setPage] = useState(1);
   const params = {
     limit: PAGE_SIZE,

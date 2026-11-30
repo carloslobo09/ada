@@ -83,6 +83,7 @@ export interface CasesListItem {
 
 export interface CasesPage {
   items: CasesListItem[];
+  total: number;
   limit: number;
   offset: number;
 }
@@ -122,6 +123,7 @@ export interface CaseClienteListItem {
 
 export interface CasesPageCliente {
   items: CaseClienteListItem[];
+  total: number;
   limit: number;
   offset: number;
 }

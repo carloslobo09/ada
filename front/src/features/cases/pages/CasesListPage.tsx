@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Alert } from "@/components/Alert";
+import { Pagination } from "@/components/Pagination";
 import { Spinner } from "@/components/Spinner";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { DecisionBadge } from "@/features/cases/components/DecisionBadge";
@@ -15,6 +16,8 @@ import { DashboardPanel } from "@/features/metrics/components/DashboardPanel";
 import { extractApiMessage } from "@/lib/errors";
 
 type Tab = EstadoRecontrol | "todos";
+
+const PAGE_SIZE = 10;
 
 const TABS: { id: Tab; label: string; description: string }[] = [
   {
@@ -45,7 +48,12 @@ export function CasesListPage(): ReactNode {
 
 function EntrenadorView(): ReactNode {
   const [tab, setTab] = useState<Tab>("pendiente");
-  const params = tab === "todos" ? {} : { recontrol: tab };
+  const [page, setPage] = useState(1);
+  const params = {
+    limit: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
+    ...(tab === "todos" ? {} : { recontrol: tab }),
+  };
   const { data, isLoading, isError, error } = useListCases(params);
   const current = TABS.find((t) => t.id === tab) as (typeof TABS)[number];
 
@@ -71,7 +79,10 @@ function EntrenadorView(): ReactNode {
             <button
               key={t.id}
               type="button"
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                setTab(t.id);
+                setPage(1);
+              }}
               className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                 tab === t.id
                   ? "bg-brand-50 text-brand-700"
@@ -102,13 +113,26 @@ function EntrenadorView(): ReactNode {
         )}
 
         {data && data.items.length > 0 && <CasesList items={data.items} />}
+
+        {data && (
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={data.total}
+            onPageChange={setPage}
+          />
+        )}
       </section>
     </div>
   );
 }
 
 function ClienteView(): ReactNode {
-  const { data, isLoading, isError, error } = useListCasesCliente();
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError, error } = useListCasesCliente({
+    limit: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
+  });
 
   return (
     <div className="space-y-4">
@@ -136,6 +160,15 @@ function ClienteView(): ReactNode {
       )}
 
       {data && data.items.length > 0 && <ClientesCasesList items={data.items} />}
+
+      {data && (
+        <Pagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={data.total}
+          onPageChange={setPage}
+        />
+      )}
     </div>
   );
 }

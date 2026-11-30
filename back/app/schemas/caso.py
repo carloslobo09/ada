@@ -44,6 +44,7 @@ class CasoListItem(BaseModel):
 
 class CasoListOut(BaseModel):
     items: list[CasoListItem]
+    total: int
     limit: int
     offset: int
 
@@ -102,6 +103,7 @@ class CasoClienteListItem(BaseModel):
 
 class CasoClienteListOut(BaseModel):
     items: list[CasoClienteListItem]
+    total: int
     limit: int
     offset: int
 

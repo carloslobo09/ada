@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   listCases,
   listCasesCliente,
@@ -9,12 +9,14 @@ export function useListCases(params: ListCasesParams = {}) {
   return useQuery({
     queryKey: ["cases", params],
     queryFn: () => listCases(params),
+    placeholderData: keepPreviousData,
   });
 }
 
-export function useListCasesCliente() {
+export function useListCasesCliente(params: Pick<ListCasesParams, "limit" | "offset"> = {}) {
   return useQuery({
-    queryKey: ["cases", "cliente"],
-    queryFn: listCasesCliente,
+    queryKey: ["cases", "cliente", params],
+    queryFn: () => listCasesCliente(params),
+    placeholderData: keepPreviousData,
   });
 }

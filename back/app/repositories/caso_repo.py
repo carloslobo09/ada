@@ -69,11 +69,24 @@ class CasoRepository:
         ref_usuario_cliente: str | None = None,
     ) -> list[Caso]:
         stmt = select(Caso).order_by(Caso.fecha_creacion.desc()).limit(limit).offset(offset)
+        stmt = self._apply_filters(stmt, estado_recontrol, ref_usuario_cliente)
+        return list(self._session.scalars(stmt))
+
+    def count(
+        self,
+        *,
+        estado_recontrol: str | None = None,
+        ref_usuario_cliente: str | None = None,
+    ) -> int:
+        stmt = self._apply_filters(
+            select(func.count(Caso.id)), estado_recontrol, ref_usuario_cliente
+        )
+        return int(self._session.scalar(stmt) or 0)
+
+    @staticmethod
+    def _apply_filters(stmt, estado_recontrol: str | None, ref_usuario_cliente: str | None):
         if estado_recontrol:
             stmt = stmt.where(Caso.estado_recontrol == estado_recontrol)
         if ref_usuario_cliente:
             stmt = stmt.where(Caso.ref_usuario_cliente == ref_usuario_cliente)
-        return list(self._session.scalars(stmt))
-
-    def count(self) -> int:
-        return int(self._session.scalar(select(func.count(Caso.id))) or 0)
+        return stmt

@@ -157,14 +157,17 @@ def list_cases(
         estado_recontrol=recontrol,
         ref_usuario_cliente=ref,
     )
+    total = repository.count(estado_recontrol=recontrol, ref_usuario_cliente=ref)
     if user.rol == "cliente":
         return CasoClienteListOut(
             items=[to_cliente_list_item(c) for c in casos],
+            total=total,
             limit=limit,
             offset=offset,
         )
     return CasoListOut(
         items=[CasoListItem.model_validate(c) for c in casos],
+        total=total,
         limit=limit,
         offset=offset,
     )

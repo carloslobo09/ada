@@ -32,8 +32,13 @@ export async function listCases(params: ListCasesParams = {}): Promise<CasesPage
   return response.data;
 }
 
-export async function listCasesCliente(): Promise<CasesPageCliente> {
-  const response = await apiClient.get<CasesPageCliente>("/cases");
+export async function listCasesCliente(
+  params: Pick<ListCasesParams, "limit" | "offset"> = {},
+): Promise<CasesPageCliente> {
+  const { limit = 50, offset = 0 } = params;
+  const response = await apiClient.get<CasesPageCliente>("/cases", {
+    params: { limit, offset },
+  });
   return response.data;
 }
 

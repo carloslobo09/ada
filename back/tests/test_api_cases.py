@@ -164,7 +164,7 @@ def test_get_case_not_found(client: TestClient) -> None:
 def test_list_cases_empty(client: TestClient) -> None:
     response = client.get("/cases")
     assert response.status_code == 200
-    assert response.json() == {"items": [], "limit": 50, "offset": 0}
+    assert response.json() == {"items": [], "total": 0, "limit": 50, "offset": 0}
 
 
 def test_round_trip(client: TestClient, seeded_tipo_id: str) -> None:
@@ -230,3 +230,44 @@ def test_get_case_document_requiere_autenticacion(
 ) -> None:
     response = anon_client.get("/cases/00000000-0000-0000-0000-000000000000/document")
     assert response.status_code == 401
+
+
+def test_list_cases_pagina_y_devuelve_total(client: TestClient, seeded_tipo_id: str) -> None:
+    ids = [_post_case(client, seeded_tipo_id).json()["id"] for _ in range(5)]
+
+    primera = client.get("/cases", params={"limit": 2, "offset": 0}).json()
+    segunda = client.get("/cases", params={"limit": 2, "offset": 2}).json()
+    tercera = client.get("/cases", params={"limit": 2, "offset": 4}).json()
+
+    assert primera["total"] == segunda["total"] == tercera["total"] == 5
+    assert [len(p["items"]) for p in (primera, segunda, tercera)] == [2, 2, 1]
+    vistos = [item["id"] for p in (primera, segunda, tercera) for item in p["items"]]
+    assert sorted(vistos) == sorted(ids)
+
+
+def test_list_cases_total_respeta_filtro_de_recontrol(
+    client: TestClient, seeded_tipo_id: str
+) -> None:
+    ids = [_post_case(client, seeded_tipo_id).json()["id"] for _ in range(3)]
+    client.patch(f"/cases/{ids[0]}/review", json={"estado_recontrol": "incorrecto"})
+
+    pendientes = client.get("/cases", params={"recontrol": "pendiente"}).json()
+    incorrectos = client.get("/cases", params={"recontrol": "incorrecto"}).json()
+
+    assert pendientes["total"] == 2
+    assert incorrectos["total"] == 1
+
+
+def test_list_cases_total_del_cliente_cuenta_solo_sus_casos(
+    client: TestClient, seeded_tipo_id: str, cliente_token: str
+) -> None:
+    _post_case(client, seeded_tipo_id)
+    client.post(
+        "/cases",
+        files={"file": ("dni.png", io.BytesIO(b"x"), "image/png")},
+        data={"tipo_documento_id": seeded_tipo_id},
+        headers=auth_headers(cliente_token),
+    )
+    body = client.get("/cases", headers=auth_headers(cliente_token)).json()
+    assert body["total"] == 1
+    assert len(body["items"]) == 1

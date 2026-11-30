@@ -27,7 +27,11 @@ class GeminiExtractor(Extractor):
         prompt: str,
         response_schema: dict[str, Any],
     ) -> None:
-        self._client = genai.Client(api_key=api_key)
+        # La salida JSON con response_schema solo esta disponible en v1beta.
+        self._client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(api_version="v1beta"),
+        )
         self._model_name = model_name
         self._prompt = prompt
         self._response_schema = response_schema

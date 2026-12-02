@@ -1,5 +1,7 @@
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
@@ -32,6 +34,7 @@ from app.services.extraction.errors import (
     ExtractorRateLimitedError,
     ExtractorUnavailableError,
 )
+from app.services.metrics_service import day_bounds_utc
 from app.storage.filesystem import FilesystemStorage
 
 router = APIRouter(prefix="/cases", tags=["cases"])
@@ -144,20 +147,33 @@ def get_case_document(
 def list_cases(
     user: CurrentUserDep,
     repository: CasoRepositoryDep,
+    settings: SettingsDep,
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     recontrol: Literal["pendiente", "correcto", "incorrecto"] | None = Query(
         default=None, description="Filtra la bandeja por estado de Re Control."
     ),
+    desde: Annotated[
+        date | None,
+        Query(description="Fecha de creacion desde, inclusive (YYYY-MM-DD)."),
+    ] = None,
+    hasta: Annotated[
+        date | None,
+        Query(description="Fecha de creacion hasta, inclusive (YYYY-MM-DD)."),
+    ] = None,
 ) -> CasoListOut | CasoClienteListOut:
     ref = user.id if user.rol == "cliente" else None
-    casos = repository.list(
-        limit=limit,
-        offset=offset,
-        estado_recontrol=recontrol,
-        ref_usuario_cliente=ref,
-    )
-    total = repository.count(estado_recontrol=recontrol, ref_usuario_cliente=ref)
+    tz = ZoneInfo(settings.app_timezone)
+    creado_desde = day_bounds_utc(desde, desde, tz)[0] if desde else None
+    creado_hasta = day_bounds_utc(hasta, hasta, tz)[1] if hasta else None
+    filtros = {
+        "estado_recontrol": recontrol,
+        "ref_usuario_cliente": ref,
+        "creado_desde": creado_desde,
+        "creado_hasta": creado_hasta,
+    }
+    casos = repository.list(limit=limit, offset=offset, **filtros)
+    total = repository.count(**filtros)
     if user.rol == "cliente":
         return CasoClienteListOut(
             items=[to_cliente_list_item(c) for c in casos],

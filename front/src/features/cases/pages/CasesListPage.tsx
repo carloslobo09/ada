@@ -13,6 +13,7 @@ import type {
   EstadoRecontrol,
 } from "@/features/cases/types";
 import { DashboardPanel } from "@/features/metrics/components/DashboardPanel";
+import { defaultRange, type DateRange } from "@/features/metrics/dateRange";
 import { extractApiMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/dates";
 
@@ -50,9 +51,12 @@ export function CasesListPage(): ReactNode {
 function EntrenadorView(): ReactNode {
   const [tab, setTab] = useState<Tab>("todos");
   const [page, setPage] = useState(1);
+  const [range, setRange] = useState<DateRange>(defaultRange);
   const params = {
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
+    desde: range.desde,
+    hasta: range.hasta,
     ...(tab === "todos" ? {} : { recontrol: tab }),
   };
   const { data, isLoading, isError, error } = useListCases(params);
@@ -68,7 +72,13 @@ function EntrenadorView(): ReactNode {
         </p>
       </header>
 
-      <DashboardPanel />
+      <DashboardPanel
+        range={range}
+        onRangeChange={(next) => {
+          setRange(next);
+          setPage(1);
+        }}
+      />
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
@@ -110,7 +120,7 @@ function EntrenadorView(): ReactNode {
         )}
 
         {data && data.items.length === 0 && (
-          <Alert variant="info">No hay casos en esta vista.</Alert>
+          <Alert variant="info">No hay casos en esta vista para el rango de fechas elegido.</Alert>
         )}
 
         {data && data.items.length > 0 && <CasesList items={data.items} />}

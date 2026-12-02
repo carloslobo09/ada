@@ -1,5 +1,7 @@
 import io
 import json
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 
@@ -271,3 +273,35 @@ def test_list_cases_total_del_cliente_cuenta_solo_sus_casos(
     body = client.get("/cases", headers=auth_headers(cliente_token)).json()
     assert body["total"] == 1
     assert len(body["items"]) == 1
+
+
+def test_list_cases_filtra_por_rango_de_fechas(
+    client: TestClient, seeded_tipo_id: str, settings: Settings
+) -> None:
+    _post_case(client, seeded_tipo_id)
+    hoy = datetime.now(ZoneInfo(settings.app_timezone)).date()
+    ayer = (hoy - timedelta(days=1)).isoformat()
+
+    en_rango = client.get(
+        "/cases", params={"desde": hoy.isoformat(), "hasta": hoy.isoformat()}
+    ).json()
+    fuera = client.get("/cases", params={"desde": "2020-01-01", "hasta": ayer}).json()
+
+    assert en_rango["total"] == 1
+    assert len(en_rango["items"]) == 1
+    assert fuera["total"] == 0
+    assert fuera["items"] == []
+
+
+def test_list_cases_y_dashboard_cuentan_lo_mismo_en_el_rango(
+    client: TestClient, seeded_tipo_id: str, settings: Settings
+) -> None:
+    ids = [_post_case(client, seeded_tipo_id).json()["id"] for _ in range(3)]
+    client.patch(f"/cases/{ids[0]}/review", json={"estado_recontrol": "incorrecto"})
+    hoy = datetime.now(ZoneInfo(settings.app_timezone)).date().isoformat()
+    rango = {"desde": hoy, "hasta": hoy}
+
+    bandeja = client.get("/cases", params={**rango, "recontrol": "incorrecto"}).json()
+    dashboard = client.get("/metrics/dashboard", params=rango).json()
+
+    assert bandeja["total"] == dashboard["acuerdo_ia_humano"]["incorrectos"] == 1

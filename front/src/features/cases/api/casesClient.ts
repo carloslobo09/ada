@@ -22,12 +22,20 @@ export interface ListCasesParams {
   limit?: number;
   offset?: number;
   recontrol?: EstadoRecontrol;
+  desde?: string;
+  hasta?: string;
 }
 
 export async function listCases(params: ListCasesParams = {}): Promise<CasesPage> {
-  const { limit = 50, offset = 0, recontrol } = params;
+  const { limit = 50, offset = 0, recontrol, desde, hasta } = params;
   const response = await apiClient.get<CasesPage>("/cases", {
-    params: { limit, offset, ...(recontrol ? { recontrol } : {}) },
+    params: {
+      limit,
+      offset,
+      ...(recontrol ? { recontrol } : {}),
+      ...(desde ? { desde } : {}),
+      ...(hasta ? { hasta } : {}),
+    },
   });
   return response.data;
 }

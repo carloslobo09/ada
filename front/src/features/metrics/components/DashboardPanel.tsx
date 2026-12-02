@@ -1,9 +1,10 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Alert } from "@/components/Alert";
 import { Spinner } from "@/components/Spinner";
 import { HorizontalBar } from "@/features/metrics/components/HorizontalBar";
 import { KpiCard } from "@/features/metrics/components/KpiCard";
 import { Sparkline } from "@/features/metrics/components/Sparkline";
+import { isoDate, lastDays, type DateRange } from "@/features/metrics/dateRange";
 import { useDashboardMetrics } from "@/features/metrics/hooks/useDashboardMetrics";
 import { extractApiMessage } from "@/lib/errors";
 
@@ -13,28 +14,12 @@ const PRESETS = [
   { label: "Hoy", days: 1 },
 ] as const;
 
-function defaultRange(): { desde: string; hasta: string } {
-  const today = new Date();
-  const hasta = isoDate(today);
-  const desde = isoDate(addDays(today, -6));
-  return { desde, hasta };
+interface DashboardPanelProps {
+  range: DateRange;
+  onRangeChange: (range: DateRange) => void;
 }
 
-function isoDate(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function addDays(d: Date, days: number): Date {
-  const next = new Date(d);
-  next.setDate(d.getDate() + days);
-  return next;
-}
-
-export function DashboardPanel(): ReactNode {
-  const [range, setRange] = useState(defaultRange);
+export function DashboardPanel({ range, onRangeChange }: DashboardPanelProps): ReactNode {
 
   const { data, isLoading, isError, error, isFetching } = useDashboardMetrics(range);
 
@@ -43,14 +28,6 @@ export function DashboardPanel(): ReactNode {
     const d = data.distribucion_decisiones;
     return d.aprobados + d.rechazados + d.rechazados_pre_llm;
   }, [data]);
-
-  function applyPreset(days: number): void {
-    const today = new Date();
-    setRange({
-      desde: isoDate(addDays(today, -(days - 1))),
-      hasta: isoDate(today),
-    });
-  }
 
   return (
     <section className="space-y-4">
@@ -62,7 +39,7 @@ export function DashboardPanel(): ReactNode {
               type="date"
               value={range.desde}
               max={range.hasta}
-              onChange={(e) => setRange((r) => ({ ...r, desde: e.target.value }))}
+              onChange={(e) => onRangeChange({ ...range, desde: e.target.value })}
               className="rounded-md border border-slate-300 px-2 py-1 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </label>
@@ -73,7 +50,7 @@ export function DashboardPanel(): ReactNode {
               value={range.hasta}
               min={range.desde}
               max={isoDate(new Date())}
-              onChange={(e) => setRange((r) => ({ ...r, hasta: e.target.value }))}
+              onChange={(e) => onRangeChange({ ...range, hasta: e.target.value })}
               className="rounded-md border border-slate-300 px-2 py-1 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </label>
@@ -87,7 +64,7 @@ export function DashboardPanel(): ReactNode {
                 <button
                   key={p.label}
                   type="button"
-                  onClick={() => applyPreset(p.days)}
+                  onClick={() => onRangeChange(lastDays(p.days))}
                   className={`px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 ${
                     idx > 0 ? "border-l border-slate-300" : ""
                   }`}

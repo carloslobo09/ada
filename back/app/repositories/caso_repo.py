@@ -67,9 +67,13 @@ class CasoRepository:
         offset: int = 0,
         estado_recontrol: str | None = None,
         ref_usuario_cliente: str | None = None,
+        creado_desde: datetime | None = None,
+        creado_hasta: datetime | None = None,
     ) -> list[Caso]:
         stmt = select(Caso).order_by(Caso.fecha_creacion.desc()).limit(limit).offset(offset)
-        stmt = self._apply_filters(stmt, estado_recontrol, ref_usuario_cliente)
+        stmt = self._apply_filters(
+            stmt, estado_recontrol, ref_usuario_cliente, creado_desde, creado_hasta
+        )
         return list(self._session.scalars(stmt))
 
     def count(
@@ -77,16 +81,32 @@ class CasoRepository:
         *,
         estado_recontrol: str | None = None,
         ref_usuario_cliente: str | None = None,
+        creado_desde: datetime | None = None,
+        creado_hasta: datetime | None = None,
     ) -> int:
         stmt = self._apply_filters(
-            select(func.count(Caso.id)), estado_recontrol, ref_usuario_cliente
+            select(func.count(Caso.id)),
+            estado_recontrol,
+            ref_usuario_cliente,
+            creado_desde,
+            creado_hasta,
         )
         return int(self._session.scalar(stmt) or 0)
 
     @staticmethod
-    def _apply_filters(stmt, estado_recontrol: str | None, ref_usuario_cliente: str | None):
+    def _apply_filters(
+        stmt,
+        estado_recontrol: str | None,
+        ref_usuario_cliente: str | None,
+        creado_desde: datetime | None,
+        creado_hasta: datetime | None,
+    ):
         if estado_recontrol:
             stmt = stmt.where(Caso.estado_recontrol == estado_recontrol)
         if ref_usuario_cliente:
             stmt = stmt.where(Caso.ref_usuario_cliente == ref_usuario_cliente)
+        if creado_desde is not None:
+            stmt = stmt.where(Caso.fecha_creacion >= creado_desde)
+        if creado_hasta is not None:
+            stmt = stmt.where(Caso.fecha_creacion <= creado_hasta)
         return stmt

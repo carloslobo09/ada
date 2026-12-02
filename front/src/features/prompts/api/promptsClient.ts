@@ -3,6 +3,7 @@ import type {
   CreatePromptVersionInput,
   PromptVersion,
   PromptVersionListItem,
+  RuleCatalogItem,
   SimulationInput,
   SimulationResult,
 } from "@/features/prompts/types";
@@ -48,6 +49,13 @@ export async function simulatePromptVersion(input: SimulationInput): Promise<Sim
   const response = await apiClient.post<SimulationResult>(
     `/prompt-versions/${input.versionId}/simulate`,
     form,
+  );
+  return response.data;
+}
+
+export async function getRulesCatalog(tipoDocumentoId: string): Promise<RuleCatalogItem[]> {
+  const response = await apiClient.get<RuleCatalogItem[]>(
+    `/document-types/${tipoDocumentoId}/rules`,
   );
   return response.data;
 }

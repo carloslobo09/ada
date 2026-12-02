@@ -21,6 +21,8 @@ def _value(target: NormalizedExtraction, key: str) -> str:
 
 class DniNumeroValido(Rule):
     name = "numero_dni_format"
+    description = "El numero de DNI tiene entre 7 y 8 digitos."
+    requires = ("numero_dni",)
     severity = Severity.CRITICAL
 
     def check(self, target: NormalizedExtraction) -> RuleResult:
@@ -45,6 +47,8 @@ class DniNumeroValido(Rule):
 
 class TipoDocumentoEsDni(Rule):
     name = "tipo_documento_es_dni"
+    description = "El documento esta emitido por el Registro Nacional de las Personas."
+    requires = ("tipo_documento",)
     severity = Severity.CRITICAL
 
     def check(self, target: NormalizedExtraction) -> RuleResult:
@@ -61,6 +65,8 @@ class TipoDocumentoEsDni(Rule):
 
 class DniNoVencido(Rule):
     name = "fecha_vencimiento_no_vencido"
+    description = "El documento esta vigente a la fecha de proceso."
+    requires = ("fecha_vencimiento",)
     severity = Severity.CRITICAL
 
     def check(self, target: NormalizedExtraction) -> RuleResult:
@@ -88,6 +94,8 @@ class DniNoVencido(Rule):
 
 class ConfianzaMinima(Rule):
     name = "confianza_minima"
+    description = "La confianza del modelo en los campos criticos es de 0.70 o mas."
+    requires = CAMPOS_CRITICOS_CONFIANZA
     severity = Severity.CRITICAL
 
     def check(self, target: NormalizedExtraction) -> RuleResult:
@@ -113,6 +121,8 @@ class ConfianzaMinima(Rule):
 
 class DorsoPresente(Rule):
     name = "dorso_presente"
+    description = "La imagen incluye el dorso del documento."
+    requires = ("dorso_presente",)
     severity = Severity.INFORMATIVE
 
     def check(self, target: NormalizedExtraction) -> RuleResult:
@@ -127,11 +137,14 @@ class DorsoPresente(Rule):
         return RuleResult(self.name, self.severity, True, "Dorso del documento presente.")
 
 
+DNI_RULES: tuple[type[Rule], ...] = (
+    DniNumeroValido,
+    TipoDocumentoEsDni,
+    DniNoVencido,
+    ConfianzaMinima,
+    DorsoPresente,
+)
+
+
 def default_dni_rules() -> list[Rule]:
-    return [
-        DniNumeroValido(),
-        TipoDocumentoEsDni(),
-        DniNoVencido(),
-        ConfianzaMinima(),
-        DorsoPresente(),
-    ]
+    return [rule() for rule in DNI_RULES]

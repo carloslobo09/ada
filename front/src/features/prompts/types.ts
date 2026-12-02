@@ -45,6 +45,19 @@ export interface CrossFieldConfig {
   required_expected: boolean;
 }
 
+export interface RuleConfig {
+  name: string;
+  enabled: boolean;
+  critical: boolean;
+}
+
+export interface RuleCatalogItem {
+  name: string;
+  description: string;
+  requires: string[];
+  default_critical: boolean;
+}
+
 export interface PromptVersion {
   id: string;
   numero: number;
@@ -52,6 +65,7 @@ export interface PromptVersion {
   prompt_text: string;
   extraction_fields: ExtractionField[];
   cross_validation_config: CrossFieldConfig[];
+  rules_config: RuleConfig[];
   estado: EstadoPromptVersion;
   ref_usuario_creador: string | null;
   ref_usuario_publicador: string | null;
@@ -73,6 +87,7 @@ export interface CreatePromptVersionInput {
   prompt_text: string;
   extraction_fields: ExtractionField[];
   cross_validation_config: CrossFieldConfig[];
+  rules_config: RuleConfig[];
 }
 
 export interface SimulationResult {

@@ -21,7 +21,7 @@ app/
 ├── services/                   Orquestacion del pipeline, decision, metricas
 │   ├── extraction/             Puerto Extractor con adaptadores GeminiExtractor y MockExtractor
 │   ├── cross_validation/       Normalizadores + comparadores + motor de validacion cruzada
-│   └── rules/                  Motor de reglas + registry por tipo documental
+│   └── rules/                  Motor de reglas + catalogo de reglas por tipo documental
 ├── repositories/               Acceso a datos (SQLAlchemy)
 ├── models/                     Entidades persistentes
 ├── schemas/                    Contratos Pydantic (incluye vistas separadas por rol)
@@ -33,7 +33,7 @@ app/
 
 Cada `VersionPrompt` define su propia lista `extraction_fields` (nombre tecnico + etiqueta) que se usa para construir dinamicamente el `response_schema` que se le pide al modelo. Asi, el mismo backend procesa cualquier tipo documental sin tocar codigo.
 
-Las reglas internas (`numero_dni_format`, `tipo_documento_es_dni`, etc.) son inherentemente especificas y se asignan por tipo via `services/rules/registry.py`. Si un tipo no tiene reglas registradas, el motor de reglas opera vacio y la decision depende solo de la validacion cruzada y la confianza.
+Las reglas internas (`numero_dni_format`, `tipo_documento_es_dni`, etc.) son funciones Python especificas de cada tipo documental y forman un catalogo en `services/rules/registry.py`. Cada `VersionPrompt` elige en `rules_config` cuales aplica y si cada una es critica (un fallo rechaza el caso) o informativa (queda como observacion), igual que define su validacion cruzada. Cada regla declara los campos que necesita: al crear o publicar una version se verifica que esos campos esten entre los que extrae, y si falta alguno la operacion se rechaza con el detalle. `GET /document-types/{id}/rules` devuelve el catalogo del tipo. Si un tipo no tiene reglas en el catalogo, el motor de reglas opera vacio y la decision depende solo de la validacion cruzada.
 
 ### Pipeline de `POST /cases`
 
@@ -43,7 +43,7 @@ Las reglas internas (`numero_dni_format`, `tipo_documento_es_dni`, etc.) son inh
 4. `FilesystemStorage` persiste el archivo en `UPLOAD_DIR`. `Documento` registra `nombre_original`, `ubicacion_s3`, `hash_integridad`, `content_type` y `file_size`.
 5. El extractor (Gemini o Mock) devuelve la salida cruda del modelo con `value`, `confidence` y `status` por campo segun `extraction_fields`.
 6. `normalize_extraction` hace un trim por campo y arma `NormalizedExtraction { values, confidences, raw }`.
-7. El motor de reglas evalua las reglas registradas para el tipo (en DNI: formato, vencimiento, confianza, etc.).
+7. El motor de reglas evalua las reglas que la version publicada tiene configuradas (en el DNI v1: formato, emisor, vencimiento, confianza y dorso).
 8. El motor de validacion cruzada compara cada campo extraido contra el esperado: aplica primero la lista ordenada de normalizadores configurados por campo, despues el comparador (`equals`, `fuzzy_60`, `fuzzy_70`, `contains`).
 9. El agregador de decision combina reglas criticas y validaciones cruzadas criticas: cualquiera que falle deja el caso en `rejected`. Si todo pasa, queda en `approved`. Las reglas no criticas que fallan se reportan como observaciones pero no cambian la decision.
 10. El caso persiste con `Documento`, `Decision` y todas las evidencias intermedias para auditoria.

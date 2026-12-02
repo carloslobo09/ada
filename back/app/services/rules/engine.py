@@ -19,8 +19,21 @@ class RuleResult:
 
 
 class Rule(ABC):
+    """Regla deterministica sobre los campos extraidos.
+
+    `requires` lista los campos que la version de prompt debe extraer para que
+    la regla pueda evaluarse. `severity` es la criticidad por defecto; cada
+    version de prompt puede sobreescribirla al construir la regla.
+    """
+
     name: str
+    description: str = ""
+    requires: tuple[str, ...] = ()
     severity: Severity
+
+    def __init__(self, severity: Severity | None = None) -> None:
+        if severity is not None:
+            self.severity = severity
 
     @abstractmethod
     def check(self, target: NormalizedExtraction) -> RuleResult: ...

@@ -8,11 +8,14 @@ from app.db import get_session
 from app.models.usuario import Usuario
 from app.repositories.prompt_version_repo import PromptVersionRepository
 from app.repositories.tipo_documento_repo import TipoDocumentoRepository
+from app.schemas.prompt_version import RuleCatalogItem
 from app.schemas.tipo_documento import (
     TipoDocumentoCreate,
     TipoDocumentoOut,
     TipoDocumentoUpdate,
 )
+from app.services.rules.engine import Severity
+from app.services.rules.registry import catalog_for_tipo
 from app.services.tipo_documento_service import (
     DuplicateTipoDocumentoError,
     TipoDocumentoEnUsoError,
@@ -60,6 +63,31 @@ def get_tipo(
             detail=f"Tipo de documento no encontrado: {tipo_id}",
         ) from exc
     return TipoDocumentoOut.model_validate(tipo)
+
+
+@router.get("/{tipo_id}/rules", response_model=list[RuleCatalogItem])
+def list_rules(
+    tipo_id: str,
+    user: CurrentUserDep,
+    service: ServiceDep,
+) -> list[RuleCatalogItem]:
+    """Catalogo de reglas internas disponibles para las versiones de este tipo."""
+    try:
+        tipo = service.get(tipo_id)
+    except TipoDocumentoNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Tipo de documento no encontrado: {tipo_id}",
+        ) from exc
+    return [
+        RuleCatalogItem(
+            name=rule.name,
+            description=rule.description,
+            requires=list(rule.requires),
+            default_critical=rule.severity == Severity.CRITICAL,
+        )
+        for rule in catalog_for_tipo(tipo.slug)
+    ]
 
 
 @router.post("", response_model=TipoDocumentoOut, status_code=status.HTTP_201_CREATED)

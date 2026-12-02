@@ -1,6 +1,6 @@
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -48,7 +48,42 @@ def init_db() -> None:
     import app.models  # noqa: F401
 
     Base.metadata.create_all(bind=_engine)
+    _add_missing_columns()
     _seed_initial_data()
+    _backfill_rules_config()
+
+
+def _add_missing_columns() -> None:
+    """Agrega columnas incorporadas despues de la primera version del esquema.
+
+    `create_all` no modifica tablas existentes y el proyecto no usa un gestor
+    de migraciones, asi que las columnas nuevas se agregan aca de forma
+    idempotente para no perder los datos de una base ya creada.
+    """
+    columns = {col["name"] for col in inspect(_engine).get_columns("prompt_versions")}
+    if "rules_config" not in columns:
+        with _engine.begin() as connection:
+            connection.execute(text("ALTER TABLE prompt_versions ADD COLUMN rules_config JSON"))
+
+
+def _backfill_rules_config() -> None:
+    """Asigna la configuracion de reglas por defecto a las versiones que no la tienen."""
+    from app.models.prompt_version import PromptVersion
+    from app.models.tipo_documento import TipoDocumento
+    from app.services.rules.registry import default_rules_config
+
+    session = _SessionFactory()
+    try:
+        pendientes = (
+            session.query(PromptVersion).filter(PromptVersion.rules_config.is_(None)).all()
+        )
+        for version in pendientes:
+            tipo = session.get(TipoDocumento, version.tipo_documento_id)
+            version.rules_config = default_rules_config(tipo.slug) if tipo else []
+        if pendientes:
+            session.commit()
+    finally:
+        session.close()
 
 
 def _seed_initial_data() -> None:
@@ -61,6 +96,7 @@ def _seed_initial_data() -> None:
         DNI_CROSS_VALIDATION_CONFIG_V1,
         DNI_EXTRACTION_FIELDS_V1,
         DNI_PROMPT_V1,
+        DNI_RULES_CONFIG_V1,
     )
     from app.services.tipo_documento_service import seed_default_tipo_documento_if_missing
 
@@ -89,6 +125,7 @@ def _seed_initial_data() -> None:
             prompt_text=DNI_PROMPT_V1,
             extraction_fields=DNI_EXTRACTION_FIELDS_V1,
             cross_validation_config=DNI_CROSS_VALIDATION_CONFIG_V1,
+            rules_config=DNI_RULES_CONFIG_V1,
         )
     finally:
         session.close()

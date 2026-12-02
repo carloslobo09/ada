@@ -23,12 +23,17 @@ NEW_CONFIG = [
 ]
 
 
+# La version de prueba extrae dos campos, asi que solo aplica la regla que usa uno de ellos.
+RULES_CONFIG = [{"name": "numero_dni_format", "enabled": True, "critical": True}]
+
+
 def _payload(tipo_id: str, prompt_text: str = "Prompt v2") -> dict:
     return {
         "tipo_documento_id": tipo_id,
         "prompt_text": prompt_text,
         "extraction_fields": EXTRACTION_FIELDS,
         "cross_validation_config": NEW_CONFIG,
+        "rules_config": RULES_CONFIG,
     }
 
 
@@ -115,3 +120,79 @@ def test_filtrar_versiones_por_tipo(client: TestClient, seeded_tipo_id: str) -> 
     assert response.status_code == 200
     versions = response.json()
     assert all(v["tipo_documento_id"] == seeded_tipo_id for v in versions)
+
+
+def test_seed_trae_las_reglas_del_tipo(client: TestClient) -> None:
+    listed = client.get("/prompt-versions").json()
+    detail = client.get(f"/prompt-versions/{listed[0]['id']}").json()
+    reglas = {r["name"]: r for r in detail["rules_config"]}
+    assert set(reglas) == {
+        "numero_dni_format",
+        "tipo_documento_es_dni",
+        "fecha_vencimiento_no_vencido",
+        "confianza_minima",
+        "dorso_presente",
+    }
+    assert reglas["fecha_vencimiento_no_vencido"]["critical"] is True
+    assert reglas["dorso_presente"]["critical"] is False
+
+
+def test_catalogo_de_reglas_del_tipo(client: TestClient, seeded_tipo_id: str) -> None:
+    response = client.get(f"/document-types/{seeded_tipo_id}/rules")
+    assert response.status_code == 200
+    catalogo = {r["name"]: r for r in response.json()}
+    assert catalogo["fecha_vencimiento_no_vencido"]["requires"] == ["fecha_vencimiento"]
+    assert catalogo["dorso_presente"]["default_critical"] is False
+    assert catalogo["numero_dni_format"]["description"]
+
+
+def test_create_version_guarda_sus_propias_reglas(
+    client: TestClient, seeded_tipo_id: str
+) -> None:
+    response = client.post("/prompt-versions", json=_payload(seeded_tipo_id))
+    assert response.status_code == 201
+    assert response.json()["rules_config"] == RULES_CONFIG
+
+
+def test_create_version_rechaza_regla_sin_su_campo(
+    client: TestClient, seeded_tipo_id: str
+) -> None:
+    payload = _payload(seeded_tipo_id)
+    payload["rules_config"] = [
+        {"name": "fecha_vencimiento_no_vencido", "enabled": True, "critical": True}
+    ]
+    response = client.post("/prompt-versions", json=payload)
+    assert response.status_code == 422
+    assert "fecha_vencimiento" in response.json()["detail"]
+
+
+def test_create_version_acepta_regla_deshabilitada_sin_su_campo(
+    client: TestClient, seeded_tipo_id: str
+) -> None:
+    payload = _payload(seeded_tipo_id)
+    payload["rules_config"] = RULES_CONFIG + [
+        {"name": "fecha_vencimiento_no_vencido", "enabled": False, "critical": True}
+    ]
+    response = client.post("/prompt-versions", json=payload)
+    assert response.status_code == 201
+
+
+def test_create_version_rechaza_regla_inexistente(
+    client: TestClient, seeded_tipo_id: str
+) -> None:
+    payload = _payload(seeded_tipo_id)
+    payload["rules_config"] = [{"name": "regla_inventada", "enabled": True, "critical": True}]
+    response = client.post("/prompt-versions", json=payload)
+    assert response.status_code == 422
+    assert "regla_inventada" in response.json()["detail"]
+
+
+def test_create_version_sin_rules_config_usa_las_del_tipo(
+    client: TestClient, seeded_tipo_id: str
+) -> None:
+    # Con dos campos, las reglas por defecto del DNI no pueden evaluarse.
+    payload = _payload(seeded_tipo_id)
+    del payload["rules_config"]
+    response = client.post("/prompt-versions", json=payload)
+    assert response.status_code == 422
+    assert "tipo_documento" in response.json()["detail"]

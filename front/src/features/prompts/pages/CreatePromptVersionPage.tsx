@@ -6,9 +6,16 @@ import { Spinner } from "@/components/Spinner";
 import { useGetTipoDocumento } from "@/features/document-types/hooks/useGetTipoDocumento";
 import { CrossFieldsEditor } from "@/features/prompts/components/CrossFieldsEditor";
 import { ExtractionFieldsEditor } from "@/features/prompts/components/ExtractionFieldsEditor";
+import { RulesEditor } from "@/features/prompts/components/RulesEditor";
 import { useCreatePromptVersion } from "@/features/prompts/hooks/useCreatePromptVersion";
 import { useGetPromptVersion } from "@/features/prompts/hooks/useGetPromptVersion";
-import type { CrossFieldConfig, ExtractionField } from "@/features/prompts/types";
+import { useRulesCatalog } from "@/features/prompts/hooks/useRulesCatalog";
+import { mergeWithCatalog, rulesProblems } from "@/features/prompts/rules";
+import type {
+  CrossFieldConfig,
+  ExtractionField,
+  RuleConfig,
+} from "@/features/prompts/types";
 import { extractApiMessage } from "@/lib/errors";
 
 export function CreatePromptVersionPage(): ReactNode {
@@ -19,10 +26,12 @@ export function CreatePromptVersionPage(): ReactNode {
 
   const tipo = useGetTipoDocumento(tipoId);
   const base = useGetPromptVersion(baseId ?? undefined);
+  const catalog = useRulesCatalog(tipoId);
 
   const [promptText, setPromptText] = useState("");
   const [extractionFields, setExtractionFields] = useState<ExtractionField[]>([]);
   const [crossFields, setCrossFields] = useState<CrossFieldConfig[]>([]);
+  const [rulesConfig, setRulesConfig] = useState<RuleConfig[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -32,6 +41,12 @@ export function CreatePromptVersionPage(): ReactNode {
       setCrossFields(base.data.cross_validation_config);
     }
   }, [base.data]);
+
+  useEffect(() => {
+    if (!catalog.data) return;
+    if (baseId && !base.data) return;
+    setRulesConfig(mergeWithCatalog(catalog.data, base.data?.rules_config ?? null));
+  }, [catalog.data, base.data, baseId]);
 
   const mutation = useCreatePromptVersion();
 
@@ -55,6 +70,17 @@ export function CreatePromptVersionPage(): ReactNode {
       setFormError("Todos los campos a extraer deben tener nombre tecnico y etiqueta.");
       return;
     }
+    const problemas = rulesProblems(
+      catalog.data ?? [],
+      rulesConfig,
+      extractionFields.map((f) => f.name),
+    );
+    if (problemas.length > 0) {
+      setFormError(
+        `Hay reglas internas que no pueden evaluarse con los campos definidos. ${problemas.join(". ")}.`,
+      );
+      return;
+    }
     // Descarta configs de validacion que quedaron huerfanas si el usuario
     // renombro o elimino el campo despues de habilitarle la validacion.
     const nombresVigentes = new Set(extractionFields.map((f) => f.name));
@@ -66,6 +92,7 @@ export function CreatePromptVersionPage(): ReactNode {
         prompt_text: promptText,
         extraction_fields: extractionFields,
         cross_validation_config: crossVigentes,
+        rules_config: rulesConfig,
       },
       {
         onSuccess: (version) => {
@@ -75,7 +102,7 @@ export function CreatePromptVersionPage(): ReactNode {
     );
   }
 
-  if ((baseId && base.isLoading) || tipo.isLoading) {
+  if ((baseId && base.isLoading) || tipo.isLoading || catalog.isLoading) {
     return (
       <div className="flex items-center justify-center py-20 text-slate-500">
         <Spinner size="lg" />
@@ -145,6 +172,23 @@ export function CreatePromptVersionPage(): ReactNode {
           extractionFields={extractionFields}
           value={crossFields}
           onChange={setCrossFields}
+        />
+      </section>
+
+      <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-6">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+          Reglas internas
+        </h2>
+        <p className="text-xs text-slate-500">
+          Reglas deterministicas del tipo documental, implementadas en codigo. Cada version
+          elige cuales aplica y si un fallo rechaza el caso (critica) o solo queda como
+          observacion (informativa).
+        </p>
+        <RulesEditor
+          catalog={catalog.data ?? []}
+          fieldNames={extractionFields.map((f) => f.name)}
+          value={rulesConfig}
+          onChange={setRulesConfig}
         />
       </section>
 

@@ -115,3 +115,13 @@ DNI_CROSS_VALIDATION_CONFIG_V1: list[dict] = [
         "required_expected": False,
     },
 ]
+
+# Reglas internas que aplica la version 1 y su criticidad. Son funciones Python
+# del catalogo del tipo dni-argentino (services/rules/dni_rules.py).
+DNI_RULES_CONFIG_V1: list[dict] = [
+    {"name": "numero_dni_format", "enabled": True, "critical": True},
+    {"name": "tipo_documento_es_dni", "enabled": True, "critical": True},
+    {"name": "fecha_vencimiento_no_vencido", "enabled": True, "critical": True},
+    {"name": "confianza_minima", "enabled": True, "critical": True},
+    {"name": "dorso_presente", "enabled": True, "critical": False},
+]

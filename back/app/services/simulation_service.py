@@ -3,6 +3,7 @@ from __future__ import annotations
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from app.config import Settings
 from app.domain.cross_validation import CrossValidationResult
@@ -25,7 +26,7 @@ class SimulationService:
         settings: Settings,
         prompt_version_service: PromptVersionService,
         tipo_documento_service: TipoDocumentoService,
-        rules_resolver: Callable[[str], list[Rule]],
+        rules_resolver: Callable[[str, list[dict[str, Any]] | None], list[Rule]],
     ) -> None:
         self._settings = settings
         self._prompt_version_service = prompt_version_service
@@ -43,7 +44,7 @@ class SimulationService:
     ) -> SimulationOut:
         version = self._prompt_version_service.get(version_id)
         tipo = self._tipo_documento_service.get(version.tipo_documento_id)
-        rule_engine = RuleEngine(self._rules_resolver(tipo.slug))
+        rule_engine = RuleEngine(self._rules_resolver(tipo.slug, version.rules_config))
 
         extractor = build_extractor(
             self._settings, version.prompt_text, version.extraction_fields

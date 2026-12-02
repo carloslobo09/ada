@@ -36,6 +36,7 @@ class PromptVersionRepository:
         prompt_text: str,
         extraction_fields: list[dict[str, Any]],
         cross_validation_config: list[dict[str, Any]],
+        rules_config: list[dict[str, Any]],
         publish: bool = False,
         ref_usuario_creador: str | None = None,
     ) -> PromptVersion:
@@ -46,6 +47,7 @@ class PromptVersionRepository:
             prompt_text=prompt_text,
             extraction_fields=extraction_fields,
             cross_validation_config=cross_validation_config,
+            rules_config=rules_config,
             estado="borrador",
             ref_usuario_creador=ref_usuario_creador,
         )

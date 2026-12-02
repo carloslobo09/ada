@@ -21,11 +21,31 @@ class CrossFieldSchema(BaseModel):
     required_expected: bool = False
 
 
+class RuleConfigSchema(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    enabled: bool = True
+    critical: bool
+
+
+class RuleCatalogItem(BaseModel):
+    name: str
+    description: str
+    requires: list[str]
+    default_critical: bool
+
+
 class PromptVersionCreate(BaseModel):
     tipo_documento_id: str
     prompt_text: str = Field(min_length=1)
     extraction_fields: list[ExtractionFieldSchema] = Field(min_length=1)
     cross_validation_config: list[CrossFieldSchema]
+    rules_config: list[RuleConfigSchema] | None = Field(
+        default=None,
+        description=(
+            "Reglas internas que aplica la version y su criticidad. Si se omite, "
+            "se usan todas las del tipo documental con su criticidad por defecto."
+        ),
+    )
 
 
 class PromptVersionOut(BaseModel):
@@ -35,6 +55,7 @@ class PromptVersionOut(BaseModel):
     prompt_text: str
     extraction_fields: list[ExtractionFieldSchema]
     cross_validation_config: list[CrossFieldSchema]
+    rules_config: list[RuleConfigSchema]
     estado: EstadoPromptVersion
     ref_usuario_creador: str | None
     ref_usuario_publicador: str | None

@@ -5,10 +5,12 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from app.api.dependencies import (
     CurrentUserDep,
     PromptVersionServiceDep,
+    SessionDep,
     SimulationServiceDep,
     require_roles,
 )
 from app.api.uploads import parse_expected, read_validated_file
+from app.models.tipo_documento import TipoDocumento
 from app.models.usuario import Usuario
 from app.schemas.prompt_version import (
     PromptVersionCreate,
@@ -24,12 +26,30 @@ from app.services.extraction.errors import (
 )
 from app.services.prompt_version_service import (
     CannotDeleteActiveVersionError,
+    InvalidRulesConfigError,
     PromptVersionNotFoundError,
 )
 
 router = APIRouter(prefix="/prompt-versions", tags=["prompt-versions"])
 
 EntrenadorOAdmin = Annotated[Usuario, Depends(require_roles("entrenador", "admin"))]
+
+
+def _tipo_slug(session: SessionDep, tipo_documento_id: str) -> str:
+    tipo = session.get(TipoDocumento, tipo_documento_id)
+    if tipo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Tipo de documento no encontrado: {tipo_documento_id}",
+        )
+    return tipo.slug
+
+
+def _invalid_rules(exc: InvalidRulesConfigError) -> HTTPException:
+    return HTTPException(
+        status_code=422,
+        detail=" ".join(exc.problems),
+    )
 
 
 @router.get("", response_model=list[PromptVersionListItem])
@@ -65,14 +85,25 @@ def create_version(
     payload: PromptVersionCreate,
     user: EntrenadorOAdmin,
     service: PromptVersionServiceDep,
+    session: SessionDep,
 ) -> PromptVersionOut:
-    version = service.create(
-        tipo_documento_id=payload.tipo_documento_id,
-        prompt_text=payload.prompt_text,
-        extraction_fields=[ef.model_dump() for ef in payload.extraction_fields],
-        cross_validation_config=[cf.model_dump() for cf in payload.cross_validation_config],
-        ref_usuario_creador=user.id,
+    rules_config = (
+        [rule.model_dump() for rule in payload.rules_config]
+        if payload.rules_config is not None
+        else None
     )
+    try:
+        version = service.create(
+            tipo_documento_id=payload.tipo_documento_id,
+            tipo_slug=_tipo_slug(session, payload.tipo_documento_id),
+            prompt_text=payload.prompt_text,
+            extraction_fields=[ef.model_dump() for ef in payload.extraction_fields],
+            cross_validation_config=[cf.model_dump() for cf in payload.cross_validation_config],
+            rules_config=rules_config,
+            ref_usuario_creador=user.id,
+        )
+    except InvalidRulesConfigError as exc:
+        raise _invalid_rules(exc) from exc
     return PromptVersionOut.model_validate(version)
 
 
@@ -81,14 +112,22 @@ def publish_version(
     version_id: str,
     user: EntrenadorOAdmin,
     service: PromptVersionServiceDep,
+    session: SessionDep,
 ) -> PromptVersionOut:
     try:
-        version = service.publish(version_id, ref_usuario_publicador=user.id)
+        current = service.get(version_id)
+        version = service.publish(
+            version_id,
+            tipo_slug=_tipo_slug(session, current.tipo_documento_id),
+            ref_usuario_publicador=user.id,
+        )
     except PromptVersionNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Version no encontrada: {version_id}",
         ) from exc
+    except InvalidRulesConfigError as exc:
+        raise _invalid_rules(exc) from exc
     return PromptVersionOut.model_validate(version)
 
 

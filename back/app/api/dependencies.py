@@ -11,6 +11,7 @@ from app.repositories.caso_repo import CasoRepository
 from app.repositories.decision_repo import DecisionRepository
 from app.repositories.documento_repo import DocumentoRepository
 from app.repositories.prompt_version_repo import PromptVersionRepository
+from app.repositories.tipo_documento_repo import TipoDocumentoRepository
 from app.repositories.usuario_repo import UsuarioRepository
 from app.services.auth_service import (
     AuthService,
@@ -25,10 +26,9 @@ from app.services.prompt_version_service import (
     PromptVersionService,
 )
 from app.services.rules.engine import RuleEngine
-from app.services.rules.registry import rules_for_tipo
+from app.services.rules.registry import build_rules
 from app.services.simulation_service import SimulationService
 from app.services.tipo_documento_service import TipoDocumentoService
-from app.repositories.tipo_documento_repo import TipoDocumentoRepository
 from app.storage.filesystem import FilesystemStorage
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -129,7 +129,7 @@ def build_caso_service_for_tipo(
         settings, version.prompt_text, version.extraction_fields
     )
     cross_engine = CrossValidationEngine.from_config_dicts(version.cross_validation_config)
-    rule_engine = RuleEngine(rules_for_tipo(tipo.slug))
+    rule_engine = RuleEngine(build_rules(tipo.slug, version.rules_config))
 
     return CasoService(
         caso_repository=CasoRepository(session),
@@ -154,7 +154,7 @@ def get_simulation_service(
         settings=settings,
         prompt_version_service=prompt_version_service,
         tipo_documento_service=tipo_service,
-        rules_resolver=rules_for_tipo,
+        rules_resolver=build_rules,
     )
 
 

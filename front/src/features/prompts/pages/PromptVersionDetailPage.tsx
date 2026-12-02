@@ -7,10 +7,13 @@ import { useConfirm } from "@/contexts/ConfirmContext";
 import { ActiveBadge } from "@/features/prompts/components/ActiveBadge";
 import { CrossFieldsEditor } from "@/features/prompts/components/CrossFieldsEditor";
 import { ExtractionFieldsEditor } from "@/features/prompts/components/ExtractionFieldsEditor";
+import { RulesEditor } from "@/features/prompts/components/RulesEditor";
 import { SimulationPanel } from "@/features/prompts/components/SimulationPanel";
 import { useDeletePromptVersion } from "@/features/prompts/hooks/useDeletePromptVersion";
 import { useGetPromptVersion } from "@/features/prompts/hooks/useGetPromptVersion";
 import { usePublishPromptVersion } from "@/features/prompts/hooks/usePublishPromptVersion";
+import { useRulesCatalog } from "@/features/prompts/hooks/useRulesCatalog";
+import { rulesProblems } from "@/features/prompts/rules";
 import { extractApiMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/dates";
 
@@ -20,6 +23,7 @@ export function PromptVersionDetailPage(): ReactNode {
   const confirm = useConfirm();
 
   const { data, isLoading, isError, error } = useGetPromptVersion(versionId);
+  const catalog = useRulesCatalog(tipoId);
   const publish = usePublishPromptVersion();
   const remove = useDeletePromptVersion();
 
@@ -68,6 +72,8 @@ export function PromptVersionDetailPage(): ReactNode {
 
   const esPublicada = data.estado === "publicada";
   const esBorrador = data.estado === "borrador";
+  const fieldNames = data.extraction_fields.map((f) => f.name);
+  const problemasReglas = rulesProblems(catalog.data ?? [], data.rules_config, fieldNames);
 
   return (
     <div className="space-y-6">
@@ -144,6 +150,26 @@ export function PromptVersionDetailPage(): ReactNode {
         <CrossFieldsEditor
           extractionFields={data.extraction_fields}
           value={data.cross_validation_config}
+          onChange={() => {}}
+          readOnly
+        />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+          Reglas internas
+        </h2>
+        {problemasReglas.length > 0 && (
+          <Alert variant="warning" title="Esta version no se puede publicar asi">
+            Hay reglas que necesitan campos que la version no extrae, por lo que fallan
+            siempre: {problemasReglas.join(". ")}. Duplica la version y agrega esos campos o
+            deja de aplicar esas reglas.
+          </Alert>
+        )}
+        <RulesEditor
+          catalog={catalog.data ?? []}
+          fieldNames={fieldNames}
+          value={data.rules_config}
           onChange={() => {}}
           readOnly
         />

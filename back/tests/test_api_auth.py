@@ -246,6 +246,7 @@ def test_entrenador_puede_crear_prompt_version(
             "prompt_text": "Prompt v2",
             "extraction_fields": [{"name": "campo", "label": "Campo"}],
             "cross_validation_config": [],
+            "rules_config": [],
         },
         headers=auth_headers(entrenador_token),
     )

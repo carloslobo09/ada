@@ -144,7 +144,3 @@ DNI_RULES: tuple[type[Rule], ...] = (
     ConfianzaMinima,
     DorsoPresente,
 )
-
-
-def default_dni_rules() -> list[Rule]:
-    return [rule() for rule in DNI_RULES]

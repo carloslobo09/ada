@@ -1,12 +1,5 @@
-"""Errores del puerto Extractor.
-
-Cada adaptador (Gemini, Mock, etc.) traduce los errores de su SDK al lenguaje
-del dominio. Los routers HTTP los mapean a status codes apropiados.
-"""
-
-
 class ExtractorError(Exception):
-    """Base de los errores del puerto Extractor."""
+    pass
 
 
 class ExtractorUnavailableError(ExtractorError):
@@ -23,7 +16,3 @@ class ExtractorAuthError(ExtractorError):
 
 class ExtractorInvalidResponseError(ExtractorError):
     """La respuesta del modelo no se pudo parsear como el contrato esperado."""
-
-
-class ExtractorTimeoutError(ExtractorError):
-    """La solicitud al proveedor LLM excedio el timeout configurado."""

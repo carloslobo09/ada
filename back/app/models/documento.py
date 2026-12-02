@@ -8,11 +8,7 @@ from app.db import Base
 
 
 class Documento(Base):
-    """Archivo recibido y su ubicacion en el almacenamiento de evidencias.
-
-    En la version productiva la `ubicacion_s3` apunta a un bucket S3 con versionado.
-    En el MVP local apunta a la ruta del filesystem montado como volumen Docker.
-    """
+    """`ubicacion_s3`: bucket S3 en produccion; en el MVP, ruta en el volumen local."""
 
     __tablename__ = "documentos"
 

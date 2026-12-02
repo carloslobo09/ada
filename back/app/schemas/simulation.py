@@ -22,8 +22,6 @@ class CrossValidationResultOut(BaseModel):
 
 
 class SimulationOut(BaseModel):
-    """Resultado de una simulacion: shape plano, no se persiste."""
-
     prompt_version_id: str
 
     expected_received: dict[str, str] | None

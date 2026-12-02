@@ -1,9 +1,4 @@
-"""Contenido inicial de la version 1 del perfil de validacion para DNI argentino.
-
-Se inserta en la base de datos al primer arranque si no existe ninguna version
-para el tipo documental dni_argentino. Una vez insertado, las versiones
-sucesivas se editan desde el panel de configuracion.
-"""
+"""Version 1 del perfil del DNI argentino. Se inserta en el primer arranque."""
 
 DNI_PROMPT_V1 = """Actuá como un auditor documental experto en el análisis de Documentos
 Nacionales de Identidad de la República Argentina. Vas a recibir una imagen
@@ -60,10 +55,8 @@ DNI_EXTRACTION_FIELDS_V1: list[dict] = [
     {"name": "dorso_presente", "label": "Dorso presente"},
 ]
 
-# Los campos criticos del cruce son ademas obligatorios en el payload del
-# integrador: un critico opcional podria esquivarse por omision (si el campo
-# no llega, su comparacion no se ejecuta y el caso puede aprobarse sin ese
-# control). Los campos no criticos quedan opcionales.
+# Los criticos son tambien obligatorios: si el integrador pudiera omitirlos,
+# la comparacion no correria y el caso se aprobaria sin ese control.
 DNI_CROSS_VALIDATION_CONFIG_V1: list[dict] = [
     {
         "field": "numero_dni",
@@ -116,8 +109,6 @@ DNI_CROSS_VALIDATION_CONFIG_V1: list[dict] = [
     },
 ]
 
-# Reglas internas que aplica la version 1 y su criticidad. Son funciones Python
-# del catalogo del tipo dni-argentino (services/rules/dni_rules.py).
 DNI_RULES_CONFIG_V1: list[dict] = [
     {"name": "numero_dni_format", "enabled": True, "critical": True},
     {"name": "tipo_documento_es_dni", "enabled": True, "critical": True},

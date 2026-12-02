@@ -44,7 +44,6 @@ def get_session() -> Iterator[Session]:
 
 
 def init_db() -> None:
-    """Crea las tablas, ejecuta seeds iniciales. Idempotente."""
     import app.models  # noqa: F401
 
     Base.metadata.create_all(bind=_engine)
@@ -54,11 +53,8 @@ def init_db() -> None:
 
 
 def _add_missing_columns() -> None:
-    """Agrega columnas incorporadas despues de la primera version del esquema.
-
-    `create_all` no modifica tablas existentes y el proyecto no usa un gestor
-    de migraciones, asi que las columnas nuevas se agregan aca de forma
-    idempotente para no perder los datos de una base ya creada.
+    """`create_all` no altera tablas existentes y no hay migraciones: las columnas
+    nuevas se agregan aca para no perder los datos de una base ya creada.
     """
     columns = {col["name"] for col in inspect(_engine).get_columns("prompt_versions")}
     if "rules_config" not in columns:
@@ -67,7 +63,6 @@ def _add_missing_columns() -> None:
 
 
 def _backfill_rules_config() -> None:
-    """Asigna la configuracion de reglas por defecto a las versiones que no la tienen."""
     from app.models.prompt_version import PromptVersion
     from app.models.tipo_documento import TipoDocumento
     from app.services.rules.registry import default_rules_config

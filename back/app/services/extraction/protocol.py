@@ -8,14 +8,12 @@ from app.schemas.extraction import FieldExtractionSchema
 
 @dataclass(frozen=True)
 class DniExtractionResult:
-    """Salida del extractor: campos parseados y respuesta cruda del modelo."""
-
     fields: dict[str, FieldExtractionSchema]
     raw_response: dict[str, Any]
 
 
 class Extractor(ABC):
-    """Puerto del extractor LLM. Cada adaptador implementa una estrategia concreta."""
+    """Puerto del extractor. Gemini y Mock son sus adaptadores."""
 
     @abstractmethod
     def extract(self, file_path: Path, content_type: str) -> DniExtractionResult: ...

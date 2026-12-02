@@ -11,8 +11,6 @@ def equals(extracted: str, expected: str) -> tuple[bool, str]:
 
 
 def fuzzy(threshold: float) -> Callable[[str, str], tuple[bool, str]]:
-    """Devuelve un comparador que requiere ratio de similitud >= threshold (0..1)."""
-
     def _compare(extracted: str, expected: str) -> tuple[bool, str]:
         ratio = SequenceMatcher(None, extracted, expected).ratio()
         if ratio >= threshold:

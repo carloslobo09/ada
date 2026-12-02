@@ -12,14 +12,7 @@ def build_extractor(
     prompt_text: str,
     extraction_fields: list[dict[str, Any]],
 ) -> Extractor:
-    """Construye el extractor segun el modo configurado.
-
-    El response_schema se arma dinamicamente desde `extraction_fields` (definidos
-    en la version de prompt vigente), lo que permite al sistema operar sobre
-    cualquier tipo documental sin hardcodear campos.
-
-    Lanza RuntimeError si se solicita modo gemini sin API key.
-    """
+    """Lanza RuntimeError si el modo es gemini y no hay API key."""
     if settings.extractor_mode == "gemini":
         if not settings.gemini_api_key:
             raise RuntimeError(

@@ -49,8 +49,6 @@ class PromptVersionCreate(BaseModel):
 
 
 class PromptVersionUpdate(BaseModel):
-    """Contenido editable de una version en estado borrador."""
-
     prompt_text: str = Field(min_length=1)
     extraction_fields: list[ExtractionFieldSchema] = Field(min_length=1)
     cross_validation_config: list[CrossFieldSchema]

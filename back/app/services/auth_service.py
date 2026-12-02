@@ -91,7 +91,6 @@ def seed_default_users_if_missing(
     auth_service: AuthService,
     password: str,
 ) -> None:
-    """Inserta 3 usuarios seed (admin, entrenador, cliente) si no existen."""
     seeds = [
         ("admin@ada.local", "Administrador ADA", "admin"),
         ("entrenador@ada.local", "Entrenador ADA", "entrenador"),

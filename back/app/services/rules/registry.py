@@ -1,15 +1,7 @@
-"""Catalogo de reglas internas por tipo documental.
+"""Catalogo de reglas por tipo documental. Cada version de prompt elige cuales
+aplica y con que criticidad.
 
-Las reglas son funciones Python especificas del tipo de documento (un DNI tiene
-formato distinto a una factura o un pasaporte). El catalogo define cuales
-existen para cada tipo; cada version de prompt elige cuales aplica y con que
-criticidad (`rules_config`), del mismo modo que define su validacion cruzada.
-
-La clave es el `slug` inmutable del TipoDocumento, no su nombre visible: asi
-un admin puede renombrar el tipo sin desactivar las reglas por accidente.
-
-Si un tipo documental no tiene reglas en el catalogo, el motor de reglas opera
-vacio y la decision depende solo de la validacion cruzada.
+La clave es el slug del tipo, que no cambia si un admin lo renombra.
 """
 
 from typing import Any
@@ -27,7 +19,6 @@ def catalog_for_tipo(slug: str) -> tuple[type[Rule], ...]:
 
 
 def default_rules_config(slug: str) -> list[dict[str, Any]]:
-    """Configuracion inicial: todas las reglas del tipo con su criticidad por defecto."""
     return [
         {
             "name": rule.name,
@@ -39,11 +30,7 @@ def default_rules_config(slug: str) -> list[dict[str, Any]]:
 
 
 def build_rules(slug: str, rules_config: list[dict[str, Any]] | None) -> list[Rule]:
-    """Construye las reglas que aplica una version de prompt.
-
-    Sin configuracion (`None`) se usan todas las del tipo con su criticidad
-    por defecto.
-    """
+    """Sin configuracion se usan todas las reglas del tipo con su criticidad por defecto."""
     by_name = {rule.name: rule for rule in catalog_for_tipo(slug)}
     if rules_config is None:
         return [rule() for rule in by_name.values()]
@@ -63,7 +50,6 @@ def validate_rules_config(
     rules_config: list[dict[str, Any]],
     extraction_field_names: list[str],
 ) -> list[str]:
-    """Devuelve los problemas de una configuracion de reglas; lista vacia si es valida."""
     by_name = {rule.name: rule for rule in catalog_for_tipo(slug)}
     extracted = set(extraction_field_names)
     problems: list[str] = []

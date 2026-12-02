@@ -13,8 +13,6 @@ from app.services.cross_validation.normalizers import apply as apply_normalizati
 
 @dataclass(frozen=True)
 class PreflightOutcome:
-    """Resultado de la pre-validacion del payload del cliente antes de invocar al LLM."""
-
     rejected: bool
     missing_required: list[str]
     unknown_fields: list[str]
@@ -35,15 +33,12 @@ class PreflightOutcome:
 
 
 class CrossValidationEngine:
-    """Pre-valida el payload del cliente y evalua las comparaciones por campo."""
-
     def __init__(self, config: list[CrossField]) -> None:
         self._config = config
         self._by_field = {cf.field: cf for cf in config}
 
     @classmethod
     def from_config_dicts(cls, raw: list[dict[str, Any]]) -> "CrossValidationEngine":
-        """Construye el motor desde la representacion serializada del config."""
         fields = [
             CrossField(
                 field=item["field"],

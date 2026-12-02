@@ -20,19 +20,12 @@ class ComparisonType(str, Enum):
 
 @dataclass(frozen=True)
 class CrossField:
-    """Configura como se normaliza y compara un campo extraido contra su valor esperado.
+    """Como se compara un campo extraido contra el valor que envia el cliente.
 
-    Atributos:
-        field: nombre del campo (coincide con la representacion canonica del DNI).
-        normalization: lista de normalizadores que se aplican en orden a ambos
-            valores (extraido y esperado) antes de la comparacion. Lista vacia
-            implica comparacion sin transformacion previa.
-        comparison: estrategia de comparacion a aplicar despues de normalizar.
-        critical: si la comparacion falla, baja la decision a REJECTED.
-            Si esta en False, la comparacion no afecta la decision: queda como
-            observacion en el motivo cuando falla.
-        required_expected: el cliente debe enviar este campo en su payload.
-            Si no lo envia, el caso se rechaza pre-LLM sin invocar al modelo.
+    Los normalizadores se aplican en orden a los dos valores. Si `critical` es
+    False, un fallo queda como observacion y no cambia la decision. Si
+    `required_expected` es True y el cliente no envia el campo, el caso se rechaza
+    antes de invocar al modelo.
     """
 
     field: str
@@ -44,8 +37,6 @@ class CrossField:
 
 @dataclass(frozen=True)
 class CrossValidationResult:
-    """Resultado de comparar un campo extraido contra el valor esperado del cliente."""
-
     field: str
     expected: str
     extracted: str

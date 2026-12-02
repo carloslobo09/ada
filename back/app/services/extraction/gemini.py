@@ -18,8 +18,6 @@ from app.services.extraction.protocol import DniExtractionResult, Extractor
 
 
 class GeminiExtractor(Extractor):
-    """Adaptador del extractor para Google Gemini con salida condicionada por JSON Schema."""
-
     def __init__(
         self,
         api_key: str,

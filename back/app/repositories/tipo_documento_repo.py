@@ -7,8 +7,6 @@ from app.models.tipo_documento import TipoDocumento
 
 
 class TipoDocumentoRepository:
-    """Acceso a datos para la entidad TipoDocumento."""
-
     def __init__(self, session: Session) -> None:
         self._session = session
 

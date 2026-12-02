@@ -10,8 +10,6 @@ from app.models.documento import Documento
 
 
 class Caso(Base):
-    """Solicitud de validacion recibida por la API."""
-
     __tablename__ = "casos"
 
     id: Mapped[str] = mapped_column(

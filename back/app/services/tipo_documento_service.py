@@ -28,11 +28,7 @@ def slugify(nombre: str) -> str:
 
 
 class TipoDocumentoService:
-    """Casos de uso para gestion de tipos documentales.
-
-    `prompt_versions` es opcional: solo hace falta para la operacion delete,
-    que rechaza la baja si el tipo tiene versiones asociadas.
-    """
+    """`prompt_versions` solo hace falta para delete, que no borra tipos con versiones."""
 
     def __init__(
         self,
@@ -92,7 +88,6 @@ def seed_default_tipo_documento_if_missing(
     nombre: str,
     descripcion: str,
 ) -> TipoDocumento:
-    """Inserta el tipo documental seed si no existe. Devuelve el tipo (creado o existente)."""
     existing = repository.get_by_nombre(nombre)
     if existing is not None:
         return existing

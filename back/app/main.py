@@ -18,7 +18,6 @@ from app.db import init_db
 
 
 def _validate_settings() -> None:
-    """Falla al arranque con un mensaje claro si la configuracion es inconsistente."""
     settings = get_settings()
     if settings.extractor_mode == "gemini" and not settings.gemini_api_key:
         raise RuntimeError(

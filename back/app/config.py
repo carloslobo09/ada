@@ -8,8 +8,6 @@ ExtractorMode = Literal["mock", "gemini"]
 
 
 class Settings(BaseSettings):
-    """Configuracion de la aplicacion, hidratada desde variables de entorno."""
-
     extractor_mode: ExtractorMode = "mock"
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-2.0-flash"
@@ -17,10 +15,7 @@ class Settings(BaseSettings):
     db_url: str = "sqlite:///./ada.db"
     upload_dir: Path = Path("./data/uploads")
 
-    log_level: str = "INFO"
-
-    # Zona horaria de operacion: define el corte de dia en las metricas.
-    # Las fechas se persisten siempre en UTC.
+    # Define el corte de dia en las metricas. Las fechas se guardan en UTC.
     app_timezone: str = "America/Argentina/Buenos_Aires"
 
     jwt_secret: str = "ada-mvp-dev-secret-cambiar-en-produccion"

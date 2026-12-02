@@ -9,12 +9,8 @@ from app.db import Base
 
 
 class Decision(Base):
-    """Resultado final del proceso de validacion.
-
-    El campo `refs_evidencias` agrupa, como JSON estructurado, el linaje tecnico
-    interno: SalidaModelo, ResultadoExtraccion y EvaluacionReglas. La separacion en
-    tablas dedicadas se difiere a la version productiva; aqui se preserva la
-    trazabilidad integral por caso conservando el contenido literal de cada paso.
+    """`refs_evidencias` guarda como JSON la salida del modelo, la extraccion
+    normalizada y la evaluacion de reglas. En produccion irian en tablas propias.
     """
 
     __tablename__ = "decisiones"

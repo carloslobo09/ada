@@ -8,11 +8,7 @@ from app.db import Base
 
 
 class Usuario(Base):
-    """Usuario operativo de la plataforma.
-
-    El campo `rol` toma uno de tres valores: cliente, entrenador o admin.
-    El campo `estado` toma activo o inactivo y permite suspender sin borrar.
-    """
+    """`rol`: cliente, entrenador o admin. `estado`: activo o inactivo (suspende sin borrar)."""
 
     __tablename__ = "usuarios"
 

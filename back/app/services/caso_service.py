@@ -20,8 +20,6 @@ from app.storage.filesystem import FilesystemStorage
 
 
 class CasoService:
-    """Orquesta el pipeline de procesamiento de un caso."""
-
     def __init__(
         self,
         caso_repository: CasoRepository,

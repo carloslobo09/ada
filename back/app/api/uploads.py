@@ -1,5 +1,3 @@
-"""Validaciones compartidas para endpoints que reciben documentos multipart."""
-
 import json
 
 from fastapi import HTTPException, UploadFile, status
@@ -11,7 +9,6 @@ MAX_BYTES = 10 * 1024 * 1024
 
 
 async def read_validated_file(file: UploadFile) -> bytes:
-    """Valida MIME y tamano del archivo subido y devuelve su contenido."""
     if file.content_type not in ALLOWED_MIME:
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
@@ -27,7 +24,6 @@ async def read_validated_file(file: UploadFile) -> bytes:
 
 
 def parse_expected(raw: str | None) -> dict[str, str] | None:
-    """Parsea el campo multipart `expected` (JSON de valores de referencia)."""
     if raw is None or raw.strip() == "":
         return None
     try:

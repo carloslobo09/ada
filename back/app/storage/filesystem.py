@@ -2,8 +2,6 @@ from pathlib import Path
 
 
 class FilesystemStorage:
-    """Persiste archivos subidos en disco bajo un directorio base configurable."""
-
     def __init__(self, base_dir: Path) -> None:
         self._base = base_dir
         self._base.mkdir(parents=True, exist_ok=True)

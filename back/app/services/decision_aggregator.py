@@ -7,12 +7,8 @@ def aggregate(
     rule_results: list[RuleResult],
     cross_results: list[CrossValidationResult] | None = None,
 ) -> Decision:
-    """Calcula la decision final combinando reglas internas y validacion cruzada.
-
-    Las reglas y validaciones cruzadas criticas determinan el estado: si alguna
-    falla, el caso queda REJECTED. Si todas pasan, el caso queda APPROVED. Las
-    reglas y validaciones no criticas no modifican el estado, pero quedan
-    reflejadas como observaciones en el motivo cuando fallan.
+    """Un fallo critico (regla o cruce) rechaza el caso. Los fallos no criticos
+    quedan como observaciones en el motivo.
     """
     cross_results = cross_results or []
 

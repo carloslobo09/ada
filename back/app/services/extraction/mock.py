@@ -27,12 +27,7 @@ _SMART_VALUES: dict[str, dict[str, Any]] = {
 
 
 class MockExtractor(Extractor):
-    """Genera una respuesta deterministica basada en los campos configurados.
-
-    Para los campos conocidos del DNI usa valores fijos pensados para el demo.
-    Para los desconocidos (nuevos campos definidos por el usuario en una version
-    de prompt) responde con un placeholder y confianza media.
-    """
+    """Valores fijos para los campos del DNI; para cualquier otro campo, un placeholder."""
 
     def __init__(self, extraction_fields: list[dict[str, Any]]) -> None:
         self._extraction_fields = extraction_fields

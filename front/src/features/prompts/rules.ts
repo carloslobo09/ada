@@ -1,6 +1,5 @@
 import type { RuleCatalogItem, RuleConfig } from "@/features/prompts/types";
 
-/** Completa la configuracion con las reglas del catalogo que todavia no figuran. */
 export function mergeWithCatalog(
   catalog: RuleCatalogItem[],
   config: RuleConfig[] | null,
@@ -10,20 +9,18 @@ export function mergeWithCatalog(
     (item) =>
       byName.get(item.name) ?? {
         name: item.name,
-        // Una version nueva parte con todas las reglas; en una existente, las
-        // reglas que no estaban configuradas quedan sin aplicar.
+        // Version nueva: todas las reglas. Version existente: las no configuradas quedan sin aplicar.
         enabled: config === null,
         critical: item.default_critical,
       },
   );
 }
 
-/** Campos que una regla necesita y que la version no extrae. */
 export function missingFields(item: RuleCatalogItem, fieldNames: string[]): string[] {
   return item.requires.filter((field) => !fieldNames.includes(field));
 }
 
-/** Mensajes para las reglas habilitadas que no pueden evaluarse con los campos actuales. */
+// Reglas habilitadas que necesitan campos que la version no extrae.
 export function rulesProblems(
   catalog: RuleCatalogItem[],
   config: RuleConfig[],

@@ -9,10 +9,7 @@ const DATE_TIME_FORMAT = new Intl.DateTimeFormat("es-AR", {
   hour12: false,
 });
 
-/**
- * La API devuelve las fechas en UTC y sin sufijo de zona. Sin esta correccion
- * el navegador las interpreta como hora local.
- */
+// La API devuelve UTC sin sufijo de zona; sin esto el navegador lo toma como hora local.
 export function parseApiDate(value: string): Date {
   return new Date(HAS_ZONE.test(value) ? value : `${value}Z`);
 }

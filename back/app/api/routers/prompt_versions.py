@@ -117,7 +117,6 @@ def update_version(
     service: PromptVersionServiceDep,
     session: SessionDep,
 ) -> PromptVersionOut:
-    """Modifica una version en borrador. Las publicadas y archivadas no se editan."""
     try:
         current = service.get(version_id)
         version = service.update(

@@ -11,7 +11,7 @@ EstadoRecontrol = Literal["pendiente", "correcto", "incorrecto"]
 
 
 class CasoOut(BaseModel):
-    """Vista completa para entrenador o admin: trazabilidad y refs internas para auditoria."""
+    """Vista completa, para entrenador y admin."""
 
     id: str
     fecha_creacion: datetime
@@ -54,12 +54,7 @@ class ReviewRequest(BaseModel):
     observacion_recontrol: str | None = Field(default=None, max_length=2048)
 
 
-# --- Vistas para rol cliente ---
-
-
 class CrossValidationResultCliente(BaseModel):
-    """Resultado de una validacion cruzada en formato consumible para el cliente."""
-
     field: str
     expected: str
     extracted: str
@@ -75,11 +70,7 @@ class DocumentoCliente(BaseModel):
 
 
 class CasoClienteOut(BaseModel):
-    """Vista resumida del caso, pensada para el sistema integrador.
-
-    Devuelve solo la decision final y sus explicaciones, sin trazabilidad interna
-    (ids, hashes, evidencias del LLM ni estado de Re Control).
-    """
+    """Vista para el integrador: decision y motivos, sin ids, hashes ni evidencias."""
 
     id: str
     fecha_creacion: datetime

@@ -19,8 +19,6 @@ from app.services.tipo_documento_service import TipoDocumentoService
 
 
 class SimulationService:
-    """Ejecuta el pipeline completo contra una version de prompt arbitraria sin persistir."""
-
     def __init__(
         self,
         settings: Settings,

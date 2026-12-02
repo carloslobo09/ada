@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 from tests.conftest import (
     ADMIN_EMAIL,
     CLIENTE_EMAIL,
-    ENTRENADOR_EMAIL,
     SEED_PASSWORD,
     auth_headers,
 )

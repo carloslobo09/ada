@@ -1,9 +1,4 @@
-"""Normalizadores aplicables a un valor antes de la comparacion.
-
-Cada normalizador es una funcion str -> str. La lista de normalizaciones de un
-campo se aplica en orden, tanto al valor extraido como al esperado, antes de
-delegar la comparacion al motor.
-"""
+"""Cada normalizador es str -> str. Se aplican en orden al valor extraido y al esperado."""
 
 import re
 import unicodedata

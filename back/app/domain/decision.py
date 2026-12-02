@@ -9,7 +9,5 @@ class DecisionStatus(str, Enum):
 
 @dataclass(frozen=True)
 class Decision:
-    """Decision final emitida por la plataforma para un caso procesado."""
-
     status: DecisionStatus
     reason: str

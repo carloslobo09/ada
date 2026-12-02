@@ -21,8 +21,7 @@ import { extractApiMessage } from "@/lib/errors";
 
 export function CreatePromptVersionPage(): ReactNode {
   const navigate = useNavigate();
-  // Con :versionId en la ruta el formulario edita ese borrador; sin el, crea una
-  // version nueva (vacia o copiada de ?base=).
+  // Con :versionId edita ese borrador; sin el, crea una version (vacia o copia de ?base=).
   const { tipoId, versionId } = useParams<{ tipoId: string; versionId?: string }>();
   const [params] = useSearchParams();
   const editing = Boolean(versionId);

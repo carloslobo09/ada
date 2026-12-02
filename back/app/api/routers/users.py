@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import AuthServiceDep, CurrentUserDep, require_roles
+from app.api.dependencies import AuthServiceDep, require_roles
 from app.db import get_session
 from app.models.usuario import Usuario
 from app.repositories.usuario_repo import UsuarioRepository
@@ -13,7 +13,6 @@ from app.schemas.usuario import (
     UsuarioOut,
     UsuarioUpdate,
 )
-from app.services.auth_service import AuthService
 from app.services.usuario_service import (
     DuplicateEmailError,
     SelfModificationError,

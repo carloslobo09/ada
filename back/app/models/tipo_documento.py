@@ -8,11 +8,7 @@ from app.db import Base
 
 
 class TipoDocumento(Base):
-    """Tipo documental que el sistema puede procesar.
-
-    El `slug` se genera al crear el tipo y no cambia aunque se renombre: es la
-    clave estable con la que el registry de reglas internas asocia sus reglas.
-    """
+    """El `slug` no cambia aunque se renombre el tipo: es la clave del catalogo de reglas."""
 
     __tablename__ = "tipos_documento"
 

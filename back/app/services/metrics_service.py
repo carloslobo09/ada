@@ -23,26 +23,19 @@ TOP_MOTIVOS = 5
 
 
 def day_bounds_utc(desde: date, hasta: date, tz: ZoneInfo) -> tuple[datetime, datetime]:
-    """Convierte un rango de dias de la zona horaria de operacion a instantes UTC."""
     inicio = datetime.combine(desde, time.min, tzinfo=tz)
     fin = datetime.combine(hasta, time.max, tzinfo=tz)
     return inicio.astimezone(timezone.utc), fin.astimezone(timezone.utc)
 
 
 def local_date(instante: datetime, tz: ZoneInfo) -> date:
-    """Dia calendario, en la zona de operacion, de un instante guardado en UTC."""
     if instante.tzinfo is None:
         instante = instante.replace(tzinfo=timezone.utc)
     return instante.astimezone(tz).date()
 
 
 class MetricsService:
-    """Agrega los datos para el dashboard del entrenador.
-
-    Todas las metricas se calculan en SQL sin materializaciones extra. Para
-    volumenes mas grandes conviene cachear este JSON o pasarlo a vistas
-    materializadas; en el MVP cada llamada agrega en vivo.
-    """
+    """Cada llamada agrega en vivo sobre la base; con mas volumen convendria cachear."""
 
     def __init__(self, session: Session, tz: ZoneInfo) -> None:
         self._session = session
@@ -217,11 +210,8 @@ class MetricsService:
 
     @staticmethod
     def _parse_motivos(raw: str) -> list[str]:
-        """Extrae el identificador de cada motivo.
-
-        Formato de entrada: 'nombre: detalle | cross:campo: detalle | ...'.
-        Se corta por ': ' (dos puntos + espacio) y no por ':' para conservar
-        el campo en los motivos de validacion cruzada ('cross:numero_dni').
+        """Formato: 'nombre: detalle | cross:campo: detalle'. Se corta por ': ' y no
+        por ':' para no partir 'cross:numero_dni'.
         """
         chunks = [chunk.strip() for chunk in raw.split("|")]
         names: list[str] = []

@@ -19,11 +19,8 @@ class RuleResult:
 
 
 class Rule(ABC):
-    """Regla deterministica sobre los campos extraidos.
-
-    `requires` lista los campos que la version de prompt debe extraer para que
-    la regla pueda evaluarse. `severity` es la criticidad por defecto; cada
-    version de prompt puede sobreescribirla al construir la regla.
+    """`requires`: campos que la version debe extraer para poder evaluar la regla.
+    `severity`: criticidad por defecto; cada version puede cambiarla.
     """
 
     name: str
@@ -40,8 +37,6 @@ class Rule(ABC):
 
 
 class RuleEngine:
-    """Aplica una secuencia de reglas sobre una extraccion normalizada."""
-
     def __init__(self, rules: list[Rule]) -> None:
         self._rules = rules
 

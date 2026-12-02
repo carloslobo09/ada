@@ -71,7 +71,6 @@ def list_rules(
     user: CurrentUserDep,
     service: ServiceDep,
 ) -> list[RuleCatalogItem]:
-    """Catalogo de reglas internas disponibles para las versiones de este tipo."""
     try:
         tipo = service.get(tipo_id)
     except TipoDocumentoNotFoundError as exc:

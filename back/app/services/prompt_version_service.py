@@ -20,7 +20,7 @@ class VersionNotEditableError(Exception):
 
 
 class InvalidRulesConfigError(Exception):
-    """La configuracion de reglas no es consistente con el tipo o con los campos extraidos."""
+    """Reglas inexistentes o que necesitan campos que la version no extrae."""
 
     def __init__(self, problems: list[str]) -> None:
         super().__init__(" ".join(problems))
@@ -80,10 +80,8 @@ class PromptVersionService:
         cross_validation_config: list[dict[str, Any]],
         rules_config: list[dict[str, Any]],
     ) -> PromptVersion:
-        """Modifica una version en borrador.
-
-        Las versiones publicadas y archivadas son inmutables: las decisiones ya
-        emitidas guardan la referencia a la version con la que se tomaron.
+        """Solo borradores: las decisiones ya emitidas referencian a las versiones
+        publicadas y archivadas, que por eso no cambian.
         """
         version = self.get(version_id)
         if version.estado != "borrador":

@@ -16,6 +16,7 @@ from app.schemas.prompt_version import (
     PromptVersionCreate,
     PromptVersionListItem,
     PromptVersionOut,
+    PromptVersionUpdate,
 )
 from app.schemas.simulation import SimulationOut
 from app.services.extraction.errors import (
@@ -28,6 +29,7 @@ from app.services.prompt_version_service import (
     CannotDeleteActiveVersionError,
     InvalidRulesConfigError,
     PromptVersionNotFoundError,
+    VersionNotEditableError,
 )
 
 router = APIRouter(prefix="/prompt-versions", tags=["prompt-versions"])
@@ -102,6 +104,43 @@ def create_version(
             rules_config=rules_config,
             ref_usuario_creador=user.id,
         )
+    except InvalidRulesConfigError as exc:
+        raise _invalid_rules(exc) from exc
+    return PromptVersionOut.model_validate(version)
+
+
+@router.put("/{version_id}", response_model=PromptVersionOut)
+def update_version(
+    version_id: str,
+    payload: PromptVersionUpdate,
+    user: EntrenadorOAdmin,
+    service: PromptVersionServiceDep,
+    session: SessionDep,
+) -> PromptVersionOut:
+    """Modifica una version en borrador. Las publicadas y archivadas no se editan."""
+    try:
+        current = service.get(version_id)
+        version = service.update(
+            version_id,
+            tipo_slug=_tipo_slug(session, current.tipo_documento_id),
+            prompt_text=payload.prompt_text,
+            extraction_fields=[ef.model_dump() for ef in payload.extraction_fields],
+            cross_validation_config=[cf.model_dump() for cf in payload.cross_validation_config],
+            rules_config=[rule.model_dump() for rule in payload.rules_config],
+        )
+    except PromptVersionNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Version no encontrada: {version_id}",
+        ) from exc
+    except VersionNotEditableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Solo se pueden editar versiones en borrador. "
+                "Duplica esta version para trabajar sobre una copia."
+            ),
+        ) from exc
     except InvalidRulesConfigError as exc:
         raise _invalid_rules(exc) from exc
     return PromptVersionOut.model_validate(version)

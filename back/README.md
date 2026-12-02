@@ -35,6 +35,10 @@ Cada `VersionPrompt` define su propia lista `extraction_fields` (nombre tecnico 
 
 Las reglas internas (`numero_dni_format`, `tipo_documento_es_dni`, etc.) son funciones Python especificas de cada tipo documental y forman un catalogo en `services/rules/registry.py`. Cada `VersionPrompt` elige en `rules_config` cuales aplica y si cada una es critica (un fallo rechaza el caso) o informativa (queda como observacion), igual que define su validacion cruzada. Cada regla declara los campos que necesita: al crear o publicar una version se verifica que esos campos esten entre los que extrae, y si falta alguno la operacion se rechaza con el detalle. `GET /document-types/{id}/rules` devuelve el catalogo del tipo. Si un tipo no tiene reglas en el catalogo, el motor de reglas opera vacio y la decision depende solo de la validacion cruzada.
 
+### Ciclo de vida de una version
+
+Una version nace en `borrador`, se puede modificar con `PUT /prompt-versions/{id}` las veces que haga falta y simular sin dejar registro. Al publicarla pasa a `publicada` y la anterior queda `archivada`. Las versiones publicadas y archivadas son inmutables: cada decision guarda la referencia a la version con la que se tomo.
+
 ### Pipeline de `POST /cases`
 
 1. El router valida MIME y tamano del archivo.

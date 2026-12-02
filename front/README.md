@@ -23,6 +23,7 @@ Aplicacion de operacion y supervision del prototipo de la Plataforma de Auditori
 | `/configuracion/tipos/:tipoId` | entrenador | Detalle del tipo con sus versiones de prompt |
 | `/configuracion/tipos/:tipoId/versiones/nueva` | entrenador | Alta de version en estado borrador |
 | `/configuracion/tipos/:tipoId/versiones/:versionId` | entrenador | Detalle de version, publicacion, eliminacion y simulacion |
+| `/configuracion/tipos/:tipoId/versiones/:versionId/editar` | entrenador | Edicion de una version en borrador (mismo formulario que el alta) |
 | `/usuarios` | admin | Gestion de usuarios (alta, edicion, reset de contrasena, activar/desactivar) |
 
 El menu de navegacion se filtra por rol: el cliente solo ve "Mis casos"; entrenador agrega "Re Control" y "Configuracion"; admin agrega ademas "Usuarios".

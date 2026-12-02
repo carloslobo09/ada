@@ -67,6 +67,23 @@ class PromptVersionRepository:
         self._session.refresh(version)
         return version
 
+    def update(
+        self,
+        version: PromptVersion,
+        *,
+        prompt_text: str,
+        extraction_fields: list[dict[str, Any]],
+        cross_validation_config: list[dict[str, Any]],
+        rules_config: list[dict[str, Any]],
+    ) -> PromptVersion:
+        version.prompt_text = prompt_text
+        version.extraction_fields = extraction_fields
+        version.cross_validation_config = cross_validation_config
+        version.rules_config = rules_config
+        self._session.commit()
+        self._session.refresh(version)
+        return version
+
     def delete(self, version: PromptVersion) -> None:
         self._session.delete(version)
         self._session.commit()

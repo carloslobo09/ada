@@ -41,6 +41,10 @@ export const router = createBrowserRouter([
                 element: <PromptVersionDetailPage />,
               },
               {
+                path: "configuracion/tipos/:tipoId/versiones/:versionId/editar",
+                element: <CreatePromptVersionPage />,
+              },
+              {
                 path: "",
                 element: <ProtectedRoute allowedRoles={["admin"]} />,
                 children: [

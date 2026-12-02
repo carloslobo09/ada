@@ -106,6 +106,14 @@ export function PromptVersionDetailPage(): ReactNode {
             Duplicar a nueva version
           </Link>
           {esBorrador && (
+            <Link
+              to={`/configuracion/tipos/${tipoId}/versiones/${data.id}/editar`}
+              className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Editar
+            </Link>
+          )}
+          {esBorrador && (
             <Button onClick={handlePublish} loading={publish.isPending}>
               Publicar
             </Button>
@@ -162,8 +170,8 @@ export function PromptVersionDetailPage(): ReactNode {
         {problemasReglas.length > 0 && (
           <Alert variant="warning" title="Esta version no se puede publicar asi">
             Hay reglas que necesitan campos que la version no extrae, por lo que fallan
-            siempre: {problemasReglas.join(". ")}. Duplica la version y agrega esos campos o
-            deja de aplicar esas reglas.
+            siempre: {problemasReglas.join(". ")}. Edita el borrador para agregar esos campos
+            o dejar de aplicar esas reglas.
           </Alert>
         )}
         <RulesEditor

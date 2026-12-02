@@ -6,6 +6,7 @@ import type {
   RuleCatalogItem,
   SimulationInput,
   SimulationResult,
+  UpdatePromptVersionInput,
 } from "@/features/prompts/types";
 
 export async function listPromptVersions(
@@ -26,6 +27,14 @@ export async function createPromptVersion(
   payload: CreatePromptVersionInput,
 ): Promise<PromptVersion> {
   const response = await apiClient.post<PromptVersion>("/prompt-versions", payload);
+  return response.data;
+}
+
+export async function updatePromptVersion(
+  versionId: string,
+  payload: UpdatePromptVersionInput,
+): Promise<PromptVersion> {
+  const response = await apiClient.put<PromptVersion>(`/prompt-versions/${versionId}`, payload);
   return response.data;
 }
 

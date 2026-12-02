@@ -196,3 +196,84 @@ def test_create_version_sin_rules_config_usa_las_del_tipo(
     response = client.post("/prompt-versions", json=payload)
     assert response.status_code == 422
     assert "tipo_documento" in response.json()["detail"]
+
+
+def _update_payload(prompt_text: str = "Prompt editado") -> dict:
+    return {
+        "prompt_text": prompt_text,
+        "extraction_fields": EXTRACTION_FIELDS,
+        "cross_validation_config": NEW_CONFIG,
+        "rules_config": RULES_CONFIG,
+    }
+
+
+def test_update_borrador_modifica_sin_cambiar_de_numero(
+    client: TestClient, seeded_tipo_id: str
+) -> None:
+    created = client.post("/prompt-versions", json=_payload(seeded_tipo_id)).json()
+    payload = _update_payload()
+    payload["extraction_fields"] = EXTRACTION_FIELDS + [
+        {"name": "sexo", "label": "Sexo"}
+    ]
+
+    response = client.put(f"/prompt-versions/{created['id']}", json=payload)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id"] == created["id"]
+    assert body["numero"] == created["numero"]
+    assert body["estado"] == "borrador"
+    assert body["prompt_text"] == "Prompt editado"
+    assert [f["name"] for f in body["extraction_fields"]][-1] == "sexo"
+    assert len(client.get("/prompt-versions").json()) == 2
+
+
+def test_update_version_publicada_devuelve_409(client: TestClient) -> None:
+    publicada = client.get("/prompt-versions").json()[0]
+    response = client.put(f"/prompt-versions/{publicada['id']}", json=_update_payload())
+    assert response.status_code == 409
+    sin_cambios = client.get(f"/prompt-versions/{publicada['id']}").json()
+    assert sin_cambios["prompt_text"] != "Prompt editado"
+
+
+def test_update_version_archivada_devuelve_409(
+    client: TestClient, seeded_tipo_id: str
+) -> None:
+    anterior = client.get("/prompt-versions").json()[0]
+    nueva = client.post("/prompt-versions", json=_payload(seeded_tipo_id)).json()
+    client.patch(f"/prompt-versions/{nueva['id']}/publish")
+
+    response = client.put(f"/prompt-versions/{anterior['id']}", json=_update_payload())
+    assert response.status_code == 409
+
+
+def test_update_borrador_valida_reglas_y_campos(
+    client: TestClient, seeded_tipo_id: str
+) -> None:
+    created = client.post("/prompt-versions", json=_payload(seeded_tipo_id)).json()
+    payload = _update_payload()
+    payload["rules_config"] = [
+        {"name": "fecha_vencimiento_no_vencido", "enabled": True, "critical": True}
+    ]
+    response = client.put(f"/prompt-versions/{created['id']}", json=payload)
+    assert response.status_code == 422
+    assert "fecha_vencimiento" in response.json()["detail"]
+
+
+def test_update_version_inexistente_404(client: TestClient) -> None:
+    response = client.put(
+        "/prompt-versions/00000000-0000-0000-0000-000000000000", json=_update_payload()
+    )
+    assert response.status_code == 404
+
+
+def test_update_requiere_rol_entrenador(
+    client: TestClient, seeded_tipo_id: str, cliente_token: str
+) -> None:
+    created = client.post("/prompt-versions", json=_payload(seeded_tipo_id)).json()
+    response = client.put(
+        f"/prompt-versions/{created['id']}",
+        json=_update_payload(),
+        headers={"Authorization": f"Bearer {cliente_token}"},
+    )
+    assert response.status_code == 403

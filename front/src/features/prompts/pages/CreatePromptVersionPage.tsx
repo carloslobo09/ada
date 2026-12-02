@@ -10,6 +10,7 @@ import { RulesEditor } from "@/features/prompts/components/RulesEditor";
 import { useCreatePromptVersion } from "@/features/prompts/hooks/useCreatePromptVersion";
 import { useGetPromptVersion } from "@/features/prompts/hooks/useGetPromptVersion";
 import { useRulesCatalog } from "@/features/prompts/hooks/useRulesCatalog";
+import { useUpdatePromptVersion } from "@/features/prompts/hooks/useUpdatePromptVersion";
 import { mergeWithCatalog, rulesProblems } from "@/features/prompts/rules";
 import type {
   CrossFieldConfig,
@@ -20,9 +21,12 @@ import { extractApiMessage } from "@/lib/errors";
 
 export function CreatePromptVersionPage(): ReactNode {
   const navigate = useNavigate();
-  const { tipoId } = useParams<{ tipoId: string }>();
+  // Con :versionId en la ruta el formulario edita ese borrador; sin el, crea una
+  // version nueva (vacia o copiada de ?base=).
+  const { tipoId, versionId } = useParams<{ tipoId: string; versionId?: string }>();
   const [params] = useSearchParams();
-  const baseId = params.get("base");
+  const editing = Boolean(versionId);
+  const baseId = versionId ?? params.get("base");
 
   const tipo = useGetTipoDocumento(tipoId);
   const base = useGetPromptVersion(baseId ?? undefined);
@@ -48,7 +52,9 @@ export function CreatePromptVersionPage(): ReactNode {
     setRulesConfig(mergeWithCatalog(catalog.data, base.data?.rules_config ?? null));
   }, [catalog.data, base.data, baseId]);
 
-  const mutation = useCreatePromptVersion();
+  const createMutation = useCreatePromptVersion();
+  const updateMutation = useUpdatePromptVersion();
+  const mutation = editing ? updateMutation : createMutation;
 
   function onSubmit(event: React.FormEvent): void {
     event.preventDefault();
@@ -86,19 +92,25 @@ export function CreatePromptVersionPage(): ReactNode {
     const nombresVigentes = new Set(extractionFields.map((f) => f.name));
     const crossVigentes = crossFields.filter((cf) => nombresVigentes.has(cf.field));
 
-    mutation.mutate(
-      {
-        tipo_documento_id: tipoId,
-        prompt_text: promptText,
-        extraction_fields: extractionFields,
-        cross_validation_config: crossVigentes,
-        rules_config: rulesConfig,
-      },
-      {
-        onSuccess: (version) => {
-          navigate(`/configuracion/tipos/${tipoId}/versiones/${version.id}`);
-        },
-      },
+    const contenido = {
+      prompt_text: promptText,
+      extraction_fields: extractionFields,
+      cross_validation_config: crossVigentes,
+      rules_config: rulesConfig,
+    };
+    const irAlDetalle = (id: string): void =>
+      navigate(`/configuracion/tipos/${tipoId}/versiones/${id}`);
+
+    if (versionId) {
+      updateMutation.mutate(
+        { versionId, payload: contenido },
+        { onSuccess: (version) => irAlDetalle(version.id) },
+      );
+      return;
+    }
+    createMutation.mutate(
+      { tipo_documento_id: tipoId, ...contenido },
+      { onSuccess: (version) => irAlDetalle(version.id) },
     );
   }
 
@@ -126,16 +138,32 @@ export function CreatePromptVersionPage(): ReactNode {
     );
   }
 
+  if (editing && base.data && base.data.estado !== "borrador") {
+    return (
+      <Alert variant="warning" title="Esta version no se puede editar">
+        Solo se editan las versiones en borrador. Las publicadas y archivadas quedan fijas
+        porque las decisiones ya emitidas hacen referencia a ellas. Duplica la version para
+        trabajar sobre una copia.
+      </Alert>
+    );
+  }
+
   return (
     <form className="space-y-6" onSubmit={onSubmit}>
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-slate-900">Nueva version</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">
+          {editing ? `Editar version v${base.data?.numero ?? ""}` : "Nueva version"}
+        </h1>
         <p className="text-sm text-slate-600">
           Tipo documental: <span className="font-medium">{tipo.data.nombre}</span>.{" "}
-          {baseId
-            ? "Edita una copia de la version seleccionada."
-            : "Definí los campos que el modelo debe extraer, cargá el prompt y la configuración de validación cruzada."}{" "}
-          Se crea como borrador y se publica desde el detalle.
+          {editing
+            ? "Los cambios se guardan sobre este mismo borrador, sin crear una version nueva."
+            : baseId
+              ? "Edita una copia de la version seleccionada."
+              : "Definí los campos que el modelo debe extraer, cargá el prompt y la configuración de validación cruzada."}{" "}
+          {editing
+            ? "Se publica desde el detalle."
+            : "Se crea como borrador y se publica desde el detalle."}
         </p>
       </header>
 
@@ -194,7 +222,10 @@ export function CreatePromptVersionPage(): ReactNode {
 
       {formError && <Alert variant="danger">{formError}</Alert>}
       {mutation.error && (
-        <Alert variant="danger" title="No se pudo crear la version">
+        <Alert
+          variant="danger"
+          title={editing ? "No se pudieron guardar los cambios" : "No se pudo crear la version"}
+        >
           {extractApiMessage(mutation.error)}
         </Alert>
       )}
@@ -203,12 +234,18 @@ export function CreatePromptVersionPage(): ReactNode {
         <Button
           type="button"
           variant="secondary"
-          onClick={() => navigate(`/configuracion/tipos/${tipoId}`)}
+          onClick={() =>
+            navigate(
+              editing
+                ? `/configuracion/tipos/${tipoId}/versiones/${versionId}`
+                : `/configuracion/tipos/${tipoId}`,
+            )
+          }
         >
           Cancelar
         </Button>
         <Button type="submit" loading={mutation.isPending}>
-          Crear version
+          {editing ? "Guardar cambios" : "Crear version"}
         </Button>
       </div>
     </form>

@@ -90,6 +90,8 @@ export interface CreatePromptVersionInput {
   rules_config: RuleConfig[];
 }
 
+export type UpdatePromptVersionInput = Omit<CreatePromptVersionInput, "tipo_documento_id">;
+
 export interface SimulationResult {
   prompt_version_id: string;
   expected_received: Record<string, string> | null;

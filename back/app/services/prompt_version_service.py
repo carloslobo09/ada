@@ -15,6 +15,10 @@ class CannotDeleteActiveVersionError(Exception):
     pass
 
 
+class VersionNotEditableError(Exception):
+    """Solo las versiones en borrador se pueden modificar."""
+
+
 class InvalidRulesConfigError(Exception):
     """La configuracion de reglas no es consistente con el tipo o con los campos extraidos."""
 
@@ -64,6 +68,33 @@ class PromptVersionService:
             rules_config=rules_config,
             publish=False,
             ref_usuario_creador=ref_usuario_creador,
+        )
+
+    def update(
+        self,
+        version_id: str,
+        *,
+        tipo_slug: str,
+        prompt_text: str,
+        extraction_fields: list[dict[str, Any]],
+        cross_validation_config: list[dict[str, Any]],
+        rules_config: list[dict[str, Any]],
+    ) -> PromptVersion:
+        """Modifica una version en borrador.
+
+        Las versiones publicadas y archivadas son inmutables: las decisiones ya
+        emitidas guardan la referencia a la version con la que se tomaron.
+        """
+        version = self.get(version_id)
+        if version.estado != "borrador":
+            raise VersionNotEditableError(version_id)
+        self._ensure_valid_rules(tipo_slug, rules_config, extraction_fields)
+        return self._repository.update(
+            version,
+            prompt_text=prompt_text,
+            extraction_fields=extraction_fields,
+            cross_validation_config=cross_validation_config,
+            rules_config=rules_config,
         )
 
     def publish(

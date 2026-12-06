@@ -69,10 +69,11 @@ class CasoRepository:
         ref_usuario_cliente: str | None = None,
         creado_desde: datetime | None = None,
         creado_hasta: datetime | None = None,
+        id_prefijo: str | None = None,
     ) -> list[Caso]:
         stmt = select(Caso).order_by(Caso.fecha_creacion.desc()).limit(limit).offset(offset)
         stmt = self._apply_filters(
-            stmt, estado_recontrol, ref_usuario_cliente, creado_desde, creado_hasta
+            stmt, estado_recontrol, ref_usuario_cliente, creado_desde, creado_hasta, id_prefijo
         )
         return list(self._session.scalars(stmt))
 
@@ -83,6 +84,7 @@ class CasoRepository:
         ref_usuario_cliente: str | None = None,
         creado_desde: datetime | None = None,
         creado_hasta: datetime | None = None,
+        id_prefijo: str | None = None,
     ) -> int:
         stmt = self._apply_filters(
             select(func.count(Caso.id)),
@@ -90,6 +92,7 @@ class CasoRepository:
             ref_usuario_cliente,
             creado_desde,
             creado_hasta,
+            id_prefijo,
         )
         return int(self._session.scalar(stmt) or 0)
 
@@ -100,6 +103,7 @@ class CasoRepository:
         ref_usuario_cliente: str | None,
         creado_desde: datetime | None,
         creado_hasta: datetime | None,
+        id_prefijo: str | None = None,
     ):
         if estado_recontrol:
             stmt = stmt.where(Caso.estado_recontrol == estado_recontrol)
@@ -109,4 +113,6 @@ class CasoRepository:
             stmt = stmt.where(Caso.fecha_creacion >= creado_desde)
         if creado_hasta is not None:
             stmt = stmt.where(Caso.fecha_creacion <= creado_hasta)
+        if id_prefijo:
+            stmt = stmt.where(Caso.id.startswith(id_prefijo.lower(), autoescape=True))
         return stmt

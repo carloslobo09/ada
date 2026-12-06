@@ -160,6 +160,15 @@ def list_cases(
         date | None,
         Query(description="Fecha de creacion hasta, inclusive (YYYY-MM-DD)."),
     ] = None,
+    q: Annotated[
+        str | None,
+        Query(
+            min_length=1,
+            max_length=36,
+            pattern=r"^[0-9a-fA-F-]+$",
+            description="Busca casos cuyo id empieza con este texto.",
+        ),
+    ] = None,
 ) -> CasoListOut | CasoClienteListOut:
     ref = user.id if user.rol == "cliente" else None
     tz = ZoneInfo(settings.app_timezone)
@@ -170,6 +179,7 @@ def list_cases(
         "ref_usuario_cliente": ref,
         "creado_desde": creado_desde,
         "creado_hasta": creado_hasta,
+        "id_prefijo": q,
     }
     casos = repository.list(limit=limit, offset=offset, **filtros)
     total = repository.count(**filtros)

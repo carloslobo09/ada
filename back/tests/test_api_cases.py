@@ -293,6 +293,34 @@ def test_list_cases_filtra_por_rango_de_fechas(
     assert fuera["items"] == []
 
 
+def test_list_cases_busca_por_inicio_del_id(client: TestClient, seeded_tipo_id: str) -> None:
+    ids = [_post_case(client, seeded_tipo_id).json()["id"] for _ in range(3)]
+    buscado = ids[1]
+
+    por_prefijo = client.get("/cases", params={"q": buscado[:8]}).json()
+    en_mayusculas = client.get("/cases", params={"q": buscado.upper()}).json()
+    sin_resultados = client.get("/cases", params={"q": "00000000-0000"}).json()
+
+    assert buscado in [item["id"] for item in por_prefijo["items"]]
+    assert all(item["id"].startswith(buscado[:8]) for item in por_prefijo["items"])
+    assert [item["id"] for item in en_mayusculas["items"]] == [buscado]
+    assert en_mayusculas["total"] == 1
+    assert sin_resultados["total"] == 0
+
+
+def test_list_cases_busqueda_rechaza_texto_que_no_es_de_un_id(client: TestClient) -> None:
+    response = client.get("/cases", params={"q": "caso de juan"})
+    assert response.status_code == 422
+
+
+def test_list_cases_busqueda_del_cliente_no_ve_casos_ajenos(
+    client: TestClient, seeded_tipo_id: str, cliente_token: str
+) -> None:
+    ajeno = _post_case(client, seeded_tipo_id).json()["id"]
+    body = client.get("/cases", params={"q": ajeno}, headers=auth_headers(cliente_token)).json()
+    assert body["total"] == 0
+
+
 def test_list_cases_y_dashboard_cuentan_lo_mismo_en_el_rango(
     client: TestClient, seeded_tipo_id: str, settings: Settings
 ) -> None:
